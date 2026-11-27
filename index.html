@@ -285,6 +285,9 @@ body{overflow-x:clip}
 .chip{padding:8px 9px}
 .sbox .v{font-size:20px}
 }
+
+/* 布局重排：持仓页签 LIVE FLOW 内的统计盒与头部数据带重复，隐藏 */
+#panel-t .stat-boxes{display:none}
 </style>
 </head>
 <body>
@@ -322,21 +325,32 @@ body{overflow-x:clip}
 <span class="pill" id="qPill">卖点 = 昨收 ×1.025 · 买点 = 昨低 ×1.005 · 破昨低不接</span>
 </header>
 
+<!-- HOLDINGS LIVE -->
+<section class="card holdings">
+<p class="card-title"><span>持仓总览 · 13 只 · 实时</span><span id="holdState">等待行情…</span></p>
+<div id="holdErr"></div>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>股票</th><th class="num">现价</th><th class="num">涨跌幅</th><th class="num">昨收</th><th class="num">卖点</th><th class="num">距卖点</th><th class="num">买点</th><th>状态</th><th class="num">持股数</th></tr></thead>
+<tbody id="holdBody">
+<tr><td class="c-name" colspan="9" style="text-align:center;color:var(--ink3);padding:18px 0">正在拉取行情…</td></tr>
+</tbody>
+</table>
+</div>
+<p style="font-size:11.5px;color:var(--ink3);margin:10px 0 0" id="buyNote">买点取昨日最低价（东方财富日K）；若日K获取失败，买点改按昨收 ×0.97 估算并逐只标注「估算」。</p>
+</section>
+
+<!-- EVENT LOG: live triggers -->
+<section class="card" style="margin-top:12px">
+<p class="card-title"><span>EVENT LOG · 实时触发 · 每个信号都有依据</span><span id="eventCount">等待行情</span></p>
+<div id="eventLog">
+<div class="empty-state">行情到达后 · 按「标的 · 动作 · 依据 · 涨跌幅」逐条列出当前触发</div>
+</div>
+</section>
+
 <div class="grid">
-<!-- LEFT -->
+<!-- LEFT: ACTIONS -->
 <div class="col-l">
-
-<section class="card">
-<div class="mod-head"><span class="glyph g-blue">预</span><h3>做T规则 <span class="en">RULES</span></h3><span class="sp"></span><span class="badge">生效中</span></div>
-<div class="mod-body"><p>价位按昨收 / 昨低自动算</p><p class="rule c-blue">卖点 = 昨收 +2.5% · 买点 = 昨日低点附近</p><p class="gray">2026-11-26 复盘定版 · 跌破前低不接</p></div>
-<div class="mod-foot"><span class="done">覆盖 <b>13</b> 只</span><div class="bar"><i style="width:100%"></i></div></div>
-</section>
-
-<section class="card">
-<div class="mod-head"><span class="glyph g-pink">盯</span><h3>实时盯盘 <span class="en">LIVE FEED</span></h3><span class="sp"></span><span class="badge" id="modFeedBadge">连接中</span></div>
-<div class="mod-body"><p>腾讯公开行情 · 页面直连</p><p class="rule c-pink">每 30 秒刷新一轮</p><p class="gray" id="modFeedNote">等待首轮数据…</p></div>
-<div class="mod-foot"><span class="done">已刷新 <b id="modFeedCount">0</b> 轮</span><div class="bar b-pink"><i id="modFeedBar" style="width:0%"></i></div></div>
-</section>
 
 <section class="card" id="modSellCard">
 <div class="mod-head"><span class="glyph g-amber">卖</span><h3>冲高卖出 <span class="en">SELL HIGH</span></h3><span class="sp"></span><span class="badge amber">实时</span></div>
@@ -354,12 +368,6 @@ body{overflow-x:clip}
 <div class="mod-head"><span class="glyph g-purple">破</span><h3>破位不接 <span class="en">NO CHASE</span></h3><span class="sp"></span><span class="badge">实时</span></div>
 <div class="mod-body"><p>现价跌破昨日低点 · 绝不接飞刀</p><p class="rule c-purple" id="modBreakRule">等待行情…</p><p class="gray">破位票即使回到买点也不接</p></div>
 <div class="mod-foot"><span class="done">破位 <b id="modBreakCount">—</b></span><div class="bar b-purple"><i id="modBreakBar" style="width:0%"></i></div></div>
-</section>
-
-<section class="card">
-<div class="mod-head"><span class="glyph g-orange">盘</span><h3>收盘复盘 <span class="en">REVIEW</span></h3><span class="sp"></span><span class="badge idle">11-27 快照</span></div>
-<div class="mod-body"><p>对照最高最低 · 逐项打分</p><p class="rule c-orange">卖点 13/13 · 买点 1/13 · 方向 4/13</p><p class="gray">2026-11-27 收盘复盘 · 逻辑已修正</p></div>
-<div class="mod-foot"><span class="done">已处理 <b>13</b></span><div class="bar b-orange"><i style="width:100%"></i></div></div>
 </section>
 
 </div>
@@ -392,7 +400,6 @@ body{overflow-x:clip}
 </div>
 </section>
 
-<div class="split">
 <!-- FACTOR: strongest holding live -->
 <section class="card">
 <p class="card-title"><span>当前标的 · 因子拆分</span><span id="factorState" style="color:var(--amber)">LIVE</span></p>
@@ -401,16 +408,30 @@ body{overflow-x:clip}
 </div>
 </section>
 
-<!-- LOG -->
-<section class="card">
-<p class="log-title"><span>$ tail -f run.log</span><span class="n" id="logCount">0 行</span></p>
-<div class="log" id="runLog">
-<div><span class="lt">--:--</span> 页面打开 · 正在连接公开行情…</div>
 </div>
+</div>
+
+<div class="split" style="margin-top:12px">
+<section class="card">
+<div class="mod-head"><span class="glyph g-blue">预</span><h3>做T规则 <span class="en">RULES</span></h3><span class="sp"></span><span class="badge">生效中</span></div>
+<div class="mod-body"><p>价位按昨收 / 昨低自动算</p><p class="rule c-blue">卖点 = 昨收 +2.5% · 买点 = 昨日低点附近</p><p class="gray">2026-11-26 复盘定版 · 跌破前低不接</p></div>
+<div class="mod-foot"><span class="done">覆盖 <b>13</b> 只</span><div class="bar"><i style="width:100%"></i></div></div>
+</section>
+
+<section class="card">
+<div class="mod-head"><span class="glyph g-pink">盯</span><h3>实时盯盘 <span class="en">LIVE FEED</span></h3><span class="sp"></span><span class="badge" id="modFeedBadge">连接中</span></div>
+<div class="mod-body"><p>腾讯公开行情 · 页面直连</p><p class="rule c-pink">每 30 秒刷新一轮</p><p class="gray" id="modFeedNote">等待首轮数据…</p></div>
+<div class="mod-foot"><span class="done">已刷新 <b id="modFeedCount">0</b> 轮</span><div class="bar b-pink"><i id="modFeedBar" style="width:0%"></i></div></div>
 </section>
 </div>
 
-<!-- SCORE: 11-27 snapshot -->
+<div class="split" style="margin-top:12px">
+<section class="card">
+<div class="mod-head"><span class="glyph g-orange">盘</span><h3>收盘复盘 <span class="en">REVIEW</span></h3><span class="sp"></span><span class="badge idle">11-27 快照</span></div>
+<div class="mod-body"><p>对照最高最低 · 逐项打分</p><p class="rule c-orange">卖点 13/13 · 买点 1/13 · 方向 4/13</p><p class="gray">2026-11-27 收盘复盘 · 逻辑已修正</p></div>
+<div class="mod-foot"><span class="done">已处理 <b>13</b></span><div class="bar b-orange"><i style="width:100%"></i></div></div>
+</section>
+
 <section class="card">
 <p class="card-title"><span>今日战绩 · 2026-11-27 复盘快照</span><span>信号曲线 · 11-27</span></p>
 <div class="score-grid">
@@ -432,16 +453,6 @@ body{overflow-x:clip}
 </div>
 </div>
 </section>
-
-<!-- EVENT LOG: live triggers -->
-<section class="card">
-<p class="card-title"><span>EVENT LOG · 实时触发 · 每个信号都有依据</span><span id="eventCount">等待行情</span></p>
-<div id="eventLog">
-<div class="empty-state">行情到达后 · 按「标的 · 动作 · 依据 · 涨跌幅」逐条列出当前触发</div>
-</div>
-</section>
-
-</div>
 </div>
 
 <!-- TOMORROW: 11-27 snapshot -->
@@ -455,19 +466,12 @@ body{overflow-x:clip}
 </div>
 </section>
 
-<!-- HOLDINGS LIVE -->
-<section class="card holdings">
-<p class="card-title"><span>持仓总览 · 13 只 · 实时</span><span id="holdState">等待行情…</span></p>
-<div id="holdErr"></div>
-<div style="overflow-x:auto">
-<table>
-<thead><tr><th>股票</th><th class="num">现价</th><th class="num">涨跌幅</th><th class="num">昨收</th><th class="num">卖点</th><th class="num">距卖点</th><th class="num">买点</th><th>状态</th><th class="num">持股数</th></tr></thead>
-<tbody id="holdBody">
-<tr><td class="c-name" colspan="9" style="text-align:center;color:var(--ink3);padding:18px 0">正在拉取行情…</td></tr>
-</tbody>
-</table>
+<!-- LOG -->
+<section class="card" style="margin-top:12px">
+<p class="log-title"><span>$ tail -f run.log</span><span class="n" id="logCount">0 行</span></p>
+<div class="log" id="runLog">
+<div><span class="lt">--:--</span> 页面打开 · 正在连接公开行情…</div>
 </div>
-<p style="font-size:11.5px;color:var(--ink3);margin:10px 0 0" id="buyNote">买点取昨日最低价（东方财富日K）；若日K获取失败，买点改按昨收 ×0.97 估算并逐只标注「估算」。</p>
 </section>
 
 <footer>
@@ -482,65 +486,62 @@ body{overflow-x:clip}
 
 <!-- SCAN BANNER -->
 <header class="banner">
+<div class="b-top">
 <div class="term" aria-hidden="true">&gt;_</div>
-<div class="b-main">
 <div class="b-title"><h1>AI 战法扫描台</h1><span class="tag">强势池 · 前端扫描</span></div>
 <div class="status"><span class="dot idle" id="scanDot"></span><span id="scanStatus">待扫描 · 打开页签自动跑一轮</span></div>
-<span class="pill">6 套战法 · 因子打分满分 100 · 总分 ≥60 出信号</span>
-<div class="b-note">强势池过筛 · K 线逐只前端计算 · 没有依据，不出信号</div>
-<div style="margin-top:10px"><button class="btn" id="btnScan" type="button">立即扫描</button></div>
 </div>
+<div class="b-mid">
 <div class="b-big">
 <div class="num" id="scanBig">—</div>
 <div class="s1">本轮信号 · 条 · 实时扫描</div>
 <div class="s2">强势池前 200 <span>· 逐只核 K 线前 40 只</span></div>
 </div>
-<div class="b-stats">
-<div class="row"><span class="k">信号</span><span class="v" id="scanStatSig">—</span></div>
-<div class="row"><span class="k">共振</span><span class="v g" id="scanStatRes">—</span></div>
-<div class="row"><span class="k">剔除</span><span class="v r" id="scanStatOut">—</span></div>
-<div class="note-line" id="scanStatTime">最近扫描 —</div>
+<button class="btn" id="btnScan" type="button">立即扫描</button>
 </div>
+<div class="b-stats">
+<div class="cell"><span class="k">信号</span><span class="v" id="scanStatSig">—</span></div>
+<div class="cell"><span class="k">共振</span><span class="v g" id="scanStatRes">—</span></div>
+<div class="cell"><span class="k">剔除</span><span class="v r" id="scanStatOut">—</span></div>
+<div class="cell"><span class="v time" id="scanStatTime">最近扫描 —</span></div>
+</div>
+<span class="pill">6 套战法 · 因子打分满分 100 · 总分 ≥60 出信号</span>
 </header>
 
+<!-- EVENT LOG -->
+<section class="card" style="margin-top:12px">
+<p class="card-title"><span>EVENT LOG · 每个信号都有依据</span><span id="scanEventCount">0 条信号</span></p>
+<div id="scanEvents">
+<div class="empty-state"><b>暂无信号</b> · 扫描后按「标的 · 战法 · 依据 · 总分」逐条列出</div>
+</div>
+</section>
+
 <div class="grid">
-<!-- LEFT: STRATEGIES -->
-<div class="col-l" id="stratCol">
+<!-- LEFT -->
+<div class="col-l">
 
-<section class="card" data-strat="nwave">
-<div class="mod-head"><span class="glyph g-blue">N</span><h3>N字反转 <span class="en">N-WAVE</span></h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
-<div class="mod-body"><p>上涨 · 回调 · 再起</p><p class="rule c-blue">MA60向上 · N字结构完整</p><p class="gray">门槛：MA60 向下直接剔除</p></div>
-<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar"><i class="strat-bar" style="width:0%"></i></div></div>
+<!-- STRONG POOL -->
+<section class="card">
+<p class="card-title"><span>强势池 · 涨幅前 10</span><span id="poolState">待拉取</span></p>
+<div id="poolBody">
+<div class="empty-state">扫描时同步拉取东方财富涨幅榜</div>
+</div>
 </section>
 
-<section class="card" data-strat="peak">
-<div class="mod-head"><span class="glyph g-pink">倍</span><h3>倍量过左峰</h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
-<div class="mod-body"><p>认左峰 · 看倍量 · 过峰</p><p class="rule c-pink">突破后≤10天 · 峰量比≥1</p><p class="gray">无量突破不留</p></div>
-<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-pink"><i class="strat-bar" style="width:0%"></i></div></div>
-</section>
-
-<section class="card" data-strat="glue">
-<div class="mod-head"><span class="glyph g-amber">粘</span><h3>均线粘合</h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
-<div class="mod-body"><p>多线收拢 · 等发散</p><p class="rule c-amber">M5&gt;M10&gt;M20&gt;M60</p><p class="gray">粘合越紧 · 爆发越强</p></div>
-<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-amber"><i class="strat-bar" style="width:0%"></i></div></div>
-</section>
-
-<section class="card" data-strat="box">
-<div class="mod-head"><span class="glyph g-green">箱</span><h3>箱体突破</h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
-<div class="mod-body"><p>画箱体 · 等放量出箱</p><p class="rule c-green">突破量比≥1 才留下</p><p class="gray">假突破剔除</p></div>
-<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-green"><i class="strat-bar" style="width:0%"></i></div></div>
-</section>
-
-<section class="card" data-strat="duck">
-<div class="mod-head"><span class="glyph g-purple">鸭</span><h3>老鸭头 <span class="en">DUCK HEAD</span></h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
-<div class="mod-body"><p>鸭头 · 鸭鼻孔 · 抬头</p><p class="rule c-purple">均线形态近似判定</p><p class="gray">形态不完整不留 · 近似口径见页脚</p></div>
-<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-purple"><i class="strat-bar" style="width:0%"></i></div></div>
-</section>
-
-<section class="card" data-strat="trend">
-<div class="mod-head"><span class="glyph g-orange">势</span><h3>强势趋势 <span class="en">TREND</span></h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
-<div class="mod-body"><p>多头排列 · 趋势扩散</p><p class="rule c-orange">MA 多头排列 · 趋势合格</p><p class="gray">逆势股剔除</p></div>
-<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-orange"><i class="strat-bar" style="width:0%"></i></div></div>
+<!-- FACTOR MODEL -->
+<section class="card">
+<p class="card-title"><span>因子拆分 · 总分最高个股</span><span id="scanFactorState">待扫描</span></p>
+<div id="scanFactorBody">
+<div class="f-head"><span class="stk" style="font-size:16.5px">扫描后填入命中个股</span><span class="badge idle">待命</span></div>
+<div class="f-rows">
+<div class="frow"><span class="fk">资金</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 40</span></div>
+<div class="frow"><span class="fk">日周月</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 25</span></div>
+<div class="frow"><span class="fk">题材</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 20</span></div>
+<div class="frow"><span class="fk">形态</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 10</span></div>
+<div class="frow"><span class="fk">均线</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 5</span></div>
+</div>
+<div class="f-total"><span class="tl">总分</span><span class="tv dim">—</span><span class="tn">满分 100 · 按依据打分</span></div>
+</div>
 </section>
 
 </div>
@@ -568,23 +569,6 @@ body{overflow-x:clip}
 </div>
 </section>
 
-<div class="split">
-<!-- FACTOR MODEL -->
-<section class="card">
-<p class="card-title"><span>因子拆分 · 总分最高个股</span><span id="scanFactorState">待扫描</span></p>
-<div id="scanFactorBody">
-<div class="f-head"><span class="stk" style="font-size:16.5px">扫描后填入命中个股</span><span class="badge idle">待命</span></div>
-<div class="f-rows">
-<div class="frow"><span class="fk">资金</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 40</span></div>
-<div class="frow"><span class="fk">日周月</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 25</span></div>
-<div class="frow"><span class="fk">题材</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 20</span></div>
-<div class="frow"><span class="fk">形态</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 10</span></div>
-<div class="frow"><span class="fk">均线</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 5</span></div>
-</div>
-<div class="f-total"><span class="tl">总分</span><span class="tv dim">—</span><span class="tn">满分 100 · 按依据打分</span></div>
-</div>
-</section>
-
 <!-- SCAN LOG -->
 <section class="card">
 <p class="log-title"><span>$ tail -f scan.log</span><span class="n" id="scanLogCount">待扫描</span></p>
@@ -596,25 +580,54 @@ body{overflow-x:clip}
 <div><span class="lt">步骤 4</span> · 因子打分 · 总分 ≥60 出信号</div>
 </div>
 </section>
+
+</div>
 </div>
 
-<div class="split">
-<!-- STRONG POOL -->
-<section class="card">
-<p class="card-title"><span>强势池 · 涨幅前 10</span><span id="poolState">待拉取</span></p>
-<div id="poolBody">
-<div class="empty-state">扫描时同步拉取东方财富涨幅榜</div>
-</div>
+<div class="grid" style="margin-top:12px">
+<!-- LEFT: STRATEGIES -->
+<div class="col-l" id="stratCol">
+
+<section class="card" data-strat="nwave">
+<div class="mod-head"><span class="glyph g-blue">N</span><h3>N字反转 <span class="en">N-WAVE</span></h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
+<div class="mod-body"><p>上涨 · 回调 · 再起</p><p class="rule c-blue">MA60向上 · N字结构完整</p><p class="gray">门槛：MA60 向下直接剔除</p></div>
+<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar"><i class="strat-bar" style="width:0%"></i></div></div>
 </section>
 
-<!-- EVENT LOG -->
-<section class="card">
-<p class="card-title"><span>EVENT LOG · 每个信号都有依据</span><span id="scanEventCount">0 条信号</span></p>
-<div id="scanEvents">
-<div class="empty-state"><b>暂无信号</b> · 扫描后按「标的 · 战法 · 依据 · 总分」逐条列出</div>
-</div>
+<section class="card" data-strat="peak">
+<div class="mod-head"><span class="glyph g-pink">倍</span><h3>倍量过左峰</h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
+<div class="mod-body"><p>认左峰 · 看倍量 · 过峰</p><p class="rule c-pink">突破后≤10天 · 峰量比≥1</p><p class="gray">无量突破不留</p></div>
+<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-pink"><i class="strat-bar" style="width:0%"></i></div></div>
 </section>
+
+<section class="card" data-strat="glue">
+<div class="mod-head"><span class="glyph g-amber">粘</span><h3>均线粘合</h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
+<div class="mod-body"><p>多线收拢 · 等发散</p><p class="rule c-amber">M5&gt;M10&gt;M20&gt;M60</p><p class="gray">粘合越紧 · 爆发越强</p></div>
+<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-amber"><i class="strat-bar" style="width:0%"></i></div></div>
+</section>
+
 </div>
+
+<!-- RIGHT: STRATEGIES -->
+<div class="col-r">
+
+<section class="card" data-strat="box">
+<div class="mod-head"><span class="glyph g-green">箱</span><h3>箱体突破</h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
+<div class="mod-body"><p>画箱体 · 等放量出箱</p><p class="rule c-green">突破量比≥1 才留下</p><p class="gray">假突破剔除</p></div>
+<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-green"><i class="strat-bar" style="width:0%"></i></div></div>
+</section>
+
+<section class="card" data-strat="duck">
+<div class="mod-head"><span class="glyph g-purple">鸭</span><h3>老鸭头 <span class="en">DUCK HEAD</span></h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
+<div class="mod-body"><p>鸭头 · 鸭鼻孔 · 抬头</p><p class="rule c-purple">均线形态近似判定</p><p class="gray">形态不完整不留 · 近似口径见页脚</p></div>
+<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-purple"><i class="strat-bar" style="width:0%"></i></div></div>
+</section>
+
+<section class="card" data-strat="trend">
+<div class="mod-head"><span class="glyph g-orange">势</span><h3>强势趋势 <span class="en">TREND</span></h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
+<div class="mod-body"><p>多头排列 · 趋势扩散</p><p class="rule c-orange">MA 多头排列 · 趋势合格</p><p class="gray">逆势股剔除</p></div>
+<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-orange"><i class="strat-bar" style="width:0%"></i></div></div>
+</section>
 
 </div>
 </div>
