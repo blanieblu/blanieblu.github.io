@@ -35,47 +35,58 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
 .badge.red{border-color:var(--red);color:var(--red2);background:rgba(255,77,109,.08)}
 .bar{height:5px;border-radius:3px;background:#18223a;overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:3px;background:var(--blue)}
-
-/* BANNER */
-.banner{display:flex;flex-direction:column;gap:13px;background:linear-gradient(180deg,#0f1930,#0a101f);border:1px solid var(--line2);border-radius:12px;padding:16px 18px}
-.term{width:40px;height:40px;flex:0 0 auto;border:1.5px solid var(--green);border-radius:9px;background:rgba(46,230,168,.06);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:16px;color:var(--green);box-shadow:0 0 0 1px rgba(46,230,168,.15),0 0 14px rgba(46,230,168,.12)}
-.b-top{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
-.b-mid{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
-.b-mid .btn{margin-left:auto;flex:0 0 auto}
-.b-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.b-title h1{font-size:21px;font-weight:900;margin:0;letter-spacing:.02em;line-height:1.1}
-.tag{font-size:11px;font-weight:700;color:var(--green);border:1px solid var(--green);border-radius:4px;padding:2px 7px;background:rgba(46,230,168,.07)}
-.status{color:var(--ink2);font-size:12.5px;margin-left:auto;display:flex;align-items:center;gap:7px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:0 0 auto}
-.dot.idle{background:var(--ink3);box-shadow:none}
-.dot.err{background:var(--red);box-shadow:0 0 8px var(--red)}
-.pill{display:inline-block;margin-top:0;align-self:flex-start;font-size:12px;font-weight:700;color:var(--amber);border:1px solid rgba(245,184,61,.6);border-radius:5px;background:var(--amberDim);padding:3px 9px}
-.b-note{color:var(--ink3);font-size:11.5px;margin-top:8px;letter-spacing:.02em}
-.b-big{display:flex;flex-direction:column}
-.b-big .num{font-family:var(--mono);font-weight:800;font-size:46px;line-height:.95;color:#fff;letter-spacing:-.02em}
-.b-big .num.up{color:var(--red2)} .b-big .num.down{color:var(--green)}
-.b-big .s1{color:var(--ink2);font-size:12px;margin-top:6px}
-.b-big .s2{color:#fff;font-size:12.5px;font-weight:700;margin-top:2px}
-.b-big .s2 span{color:var(--ink3);font-weight:400}
-.b-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding-top:12px}
-.b-stats .cell{display:flex;flex-direction:column;gap:1px;padding:0 10px;border-left:1px solid var(--line);min-width:0}
-.b-stats .cell:first-child{padding-left:0;border-left:none}
-.b-stats .k{color:var(--ink2);font-size:11.5px}
-.b-stats .v{font-family:var(--mono);font-weight:800;font-size:19px;color:#fff}
-.b-stats .v.g{color:var(--green)} .b-stats .v.r{color:var(--red2)} .b-stats .v.dim{color:var(--ink3)}
-.b-stats .v.time{font-size:12px;font-weight:600;color:var(--ink2);white-space:nowrap;padding-top:5px}
 .btn{appearance:none;border:1px solid var(--green);background:rgba(46,230,168,.1);color:var(--green);font-family:var(--sans);font-size:12.5px;font-weight:700;border-radius:6px;padding:6px 14px;cursor:pointer;min-height:36px}
 .btn:active{background:rgba(46,230,168,.22)}
 .btn[disabled]{opacity:.45;cursor:default}
 .btn.ghost{border-color:var(--line2);background:transparent;color:var(--ink2)}
+.pos{color:var(--red2)} .neg{color:var(--green)}
 
-/* GRID */
-.grid{display:grid;grid-template-columns:328px 1fr;gap:12px;margin-top:12px;align-items:start}
-.col-l{display:flex;flex-direction:column;gap:12px}
-.col-r{display:flex;flex-direction:column;gap:12px;min-width:0}
+/* HEADER（两页签共用） */
+.banner{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(180deg,#0f1930,#0a101f);border:1px solid var(--line2);border-radius:12px;padding:16px 18px}
+.h-left{display:flex;gap:14px;align-items:flex-start;flex:1 1 330px;min-width:0}
+.term{width:56px;height:56px;flex:0 0 auto;border:1.5px solid var(--green);border-radius:11px;background:rgba(46,230,168,.06);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:22px;color:var(--green);box-shadow:0 0 0 1px rgba(46,230,168,.15),0 0 28px rgba(46,230,168,.14) inset,0 0 18px rgba(46,230,168,.12)}
+.h-main{min-width:0}
+.b-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.b-title h1{font-size:24px;font-weight:900;margin:0;letter-spacing:.02em;line-height:1.1}
+.tag{font-size:11px;font-weight:700;color:var(--green);border:1px solid var(--green);border-radius:4px;padding:2px 7px;background:rgba(46,230,168,.07)}
+.status{color:var(--ink2);font-size:12.5px;margin-top:7px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:0 0 auto}
+.dot.idle{background:var(--ink3);box-shadow:none}
+.dot.err{background:var(--red);box-shadow:0 0 8px var(--red)}
+.pill{display:inline-block;margin-top:9px;font-size:12px;font-weight:700;color:var(--amber);border:1px solid rgba(245,184,61,.6);border-radius:5px;background:var(--amberDim);padding:3px 9px}
+.h-actions{margin-top:10px}
+.h-mid{flex:0 0 auto}
+.h-mid .num{font-family:var(--mono);font-weight:800;font-size:48px;line-height:.95;color:#fff;letter-spacing:-.02em}
+.h-mid .num.up{color:var(--red2)} .h-mid .num.down{color:var(--green)}
+.h-mid .s1{color:var(--ink2);font-size:12px;margin-top:6px}
+.h-mid .s2{color:#fff;font-size:12.5px;font-weight:700;margin-top:2px}
+.h-mid .s2 span{color:var(--ink3);font-weight:400}
+.h-right{flex:0 0 158px;display:flex;flex-direction:column;gap:9px;border-left:1px solid var(--line);padding-left:18px}
+.h-right .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.h-right .k{color:var(--ink2);font-size:12.5px}
+.h-right .v{font-family:var(--mono);font-weight:800;font-size:19px;color:#fff}
+.h-right .v.g{color:var(--green)} .h-right .v.r{color:var(--red2)}
+
+/* TABS */
+.tabbar{position:sticky;top:0;z-index:60;display:flex;gap:8px;align-items:center;background:rgba(5,9,20,.94);padding:calc(10px + env(safe-area-inset-top)) 2px 10px;margin:12px 0 0;border-bottom:1px solid var(--line)}
+.tab-btn{appearance:none;border:1px solid var(--line2);background:var(--card);color:var(--ink2);font-family:var(--sans);font-size:14px;font-weight:700;padding:9px 18px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;line-height:1.2;min-height:40px}
+.tab-btn .tb-sub{font-family:var(--mono);font-size:9.5px;font-weight:400;color:var(--ink3);letter-spacing:.06em}
+.tab-btn[aria-selected="true"]{border-color:var(--green);color:#fff;background:rgba(46,230,168,.1);box-shadow:0 0 0 1px rgba(46,230,168,.25)}
+.tab-btn[aria-selected="true"] .tb-sub{color:var(--green)}
+.tab-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.tab-btn .tb-dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);flex:0 0 auto}
+.tab-btn[aria-selected="true"] .tb-dot{background:var(--green);box-shadow:0 0 7px var(--green)}
+[hidden]{display:none!important}
+
+/* LAYOUT GRIDS */
+.mods-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:12px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.strat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.hold-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.holdings{margin-top:12px}
 
-/* LEFT MODS */
+/* MODULE CARDS */
 .mod-head{display:flex;align-items:center;gap:9px}
 .glyph{width:32px;height:32px;flex:0 0 auto;border-radius:7px;border:1.5px solid;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900}
 .g-blue{color:var(--blue);border-color:var(--blue);background:rgba(77,141,255,.1)}
@@ -133,6 +144,36 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
 .sbox .v.dim{color:var(--ink3)}
 .sbox .s{font-size:11px;color:var(--ink3)}
 
+/* HOLDING CARDS */
+.hcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(255,255,255,.015);min-width:0}
+.hcard.trig-sell{background:rgba(255,77,109,.07);border-color:rgba(255,77,109,.45)}
+.hcard.trig-buy{background:rgba(46,230,168,.06);border-color:rgba(46,230,168,.4)}
+.hc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hc-name{font-size:15.5px;font-weight:900}
+.hc-sub{font-size:11.5px;color:var(--ink3);margin-top:3px;line-height:1.6}
+.hc-price{display:flex;align-items:baseline;gap:9px;margin-top:9px;flex-wrap:wrap}
+.hc-price .p{font-family:var(--mono);font-weight:800;font-size:26px;color:#fff;line-height:1}
+.hc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:11px}
+.hc-grid .c{border:1px solid var(--line);border-radius:6px;padding:5px 7px;background:rgba(255,255,255,.015);min-width:0}
+.hc-grid .k{font-size:10.5px;color:var(--ink3)}
+.hc-grid .v{font-family:var(--mono);font-weight:700;font-size:13.5px}
+.hc-pts{display:flex;gap:8px 16px;flex-wrap:wrap;margin-top:11px;font-size:12.5px;color:var(--ink2)}
+.hc-pts b{font-family:var(--mono);color:var(--ink)}
+.hc-pts .d-sell{color:var(--red2);font-weight:700}
+.hc-pts .d-buy{color:var(--green);font-weight:700}
+.hc-day{margin-top:9px;font-size:12.5px;color:var(--ink2)}
+.hc-day b{font-family:var(--mono)}
+.stk-name{font-weight:700;font-size:14px}
+.stk-code{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-left:5px}
+.chg-up{color:var(--red2);font-weight:800}
+.chg-down{color:var(--green);font-weight:800}
+.zt{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:linear-gradient(180deg,#e8435f,#c92a42);border-radius:3px;padding:0 5px;margin-right:6px;vertical-align:1px}
+.st{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;border:1px solid #33415e;color:var(--ink2);white-space:nowrap}
+.st.sell{border-color:var(--red);color:var(--red2);background:rgba(255,77,109,.09)}
+.st.buy{border-color:var(--green);color:var(--green);background:rgba(46,230,168,.09)}
+.st.nobuy{border-color:var(--purple);color:var(--purple);background:rgba(167,139,250,.09)}
+.st.near{border-color:var(--amber);color:var(--amber);background:rgba(245,184,61,.08)}
+
 /* FACTOR */
 .f-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .f-head .stk{font-size:20px;font-weight:900}
@@ -180,31 +221,12 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14p
 .event .ep small{font-size:11px;font-weight:400;color:var(--ink3)}
 
 /* TOMORROW */
-.tomo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.tomo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 .tomo-item{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:rgba(255,255,255,.015)}
 .tomo-item .tk{font-size:12px;font-weight:700;color:var(--amber)}
 .tomo-item .tv2{font-size:12.5px;color:var(--ink2);margin-top:3px;line-height:1.5}
 
-/* HOLDINGS */
-.holdings{margin-top:12px}
-table{width:100%;border-collapse:collapse}
-th,td{padding:7px 10px;text-align:left;border-bottom:1px solid rgba(27,39,66,.8);vertical-align:middle;font-size:13px}
-th{font-size:11px;color:var(--ink3);font-weight:500;letter-spacing:.06em;font-family:var(--mono)}
-td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
-tbody tr:last-child td{border-bottom:none}
-tbody tr.trig-sell{background:rgba(255,77,109,.07)}
-tbody tr.trig-buy{background:rgba(46,230,168,.06)}
-.stk-name{font-weight:700;font-size:14px}
-.stk-code{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-left:5px}
-.price{font-weight:700}
-.chg-up{color:var(--red2);font-weight:800}
-.chg-down{color:var(--green);font-weight:800}
-.zt{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:linear-gradient(180deg,#e8435f,#c92a42);border-radius:3px;padding:0 5px;margin-right:6px;vertical-align:1px}
-.st{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;border:1px solid #33415e;color:var(--ink2);white-space:nowrap}
-.st.sell{border-color:var(--red);color:var(--red2);background:rgba(255,77,109,.09)}
-.st.buy{border-color:var(--green);color:var(--green);background:rgba(46,230,168,.09)}
-.st.nobuy{border-color:var(--purple);color:var(--purple);background:rgba(167,139,250,.09)}
-.st.near{border-color:var(--amber);color:var(--amber);background:rgba(245,184,61,.08)}
+/* POOL / MISC */
 .note{color:var(--ink2);font-size:12.5px}.note .dim{color:var(--ink3)}
 .err-box{border:1px dashed rgba(255,77,109,.6);border-radius:8px;padding:16px 14px;text-align:center;color:var(--red2);font-size:13.5px;line-height:1.7;background:rgba(255,77,109,.05)}
 .empty-state{border:1px dashed var(--line2);border-radius:8px;padding:16px 14px;text-align:center;color:var(--ink3);font-size:13px;line-height:1.7;background:rgba(255,255,255,.015)}
@@ -215,36 +237,39 @@ tbody tr.trig-buy{background:rgba(46,230,168,.06)}
 .pool-row .pc{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-left:6px}
 .pool-row .pv{font-family:var(--mono);font-weight:700;text-align:right;white-space:nowrap}
 .progress-line{font-size:12.5px;color:var(--amber);font-family:var(--mono);margin-top:8px}
+.scan-status-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink2);font-size:13px}
+.scan-status-row .sp{flex:1}
 
 footer{margin-top:16px;text-align:center;color:var(--ink3);font-size:12px;line-height:1.9}
 footer .warn{display:inline-block;color:#0f0c02;background:linear-gradient(180deg,#f7c95c,#e9a91f);border-radius:20px;padding:4px 16px;font-weight:900;font-size:12.5px;margin-bottom:6px;letter-spacing:.03em}
 footer .date{font-family:var(--mono);color:var(--ink3)}
 footer .scope{max-width:860px;margin:2px auto 0;font-size:11.5px;color:var(--ink3);line-height:1.7;text-align:center}
 
-/* TABS */
-.tabbar{position:sticky;top:0;z-index:60;display:flex;gap:8px;align-items:center;background:rgba(5,9,20,.94);padding:calc(10px + env(safe-area-inset-top)) 2px 10px;margin:-14px 0 12px;border-bottom:1px solid var(--line)}
-.tab-btn{appearance:none;border:1px solid var(--line2);background:var(--card);color:var(--ink2);font-family:var(--sans);font-size:14px;font-weight:700;padding:9px 18px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;line-height:1.2;min-height:40px}
-.tab-btn .tb-sub{font-family:var(--mono);font-size:9.5px;font-weight:400;color:var(--ink3);letter-spacing:.06em}
-.tab-btn[aria-selected="true"]{border-color:var(--green);color:#fff;background:rgba(46,230,168,.1);box-shadow:0 0 0 1px rgba(46,230,168,.25)}
-.tab-btn[aria-selected="true"] .tb-sub{color:var(--green)}
-.tab-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-.tab-btn .tb-dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);flex:0 0 auto}
-.tab-btn[aria-selected="true"] .tb-dot{background:var(--green);box-shadow:0 0 7px var(--green)}
-[hidden]{display:none!important}
-
+@media(max-width:1279px){
+.mods-grid{grid-template-columns:repeat(3,1fr)}
+.hold-grid{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:980px){
-.grid{grid-template-columns:1fr}
 .split{grid-template-columns:1fr}
-.tomo-grid{grid-template-columns:repeat(2,1fr)}
+.trio{grid-template-columns:1fr}
+.strat-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:767px){
+.hold-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+.h-right{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:11px;flex:1 1 100%;flex-direction:row;gap:0}
+.h-right .row{flex:1;flex-direction:column;align-items:flex-start;gap:1px}
+.h-mid .num{font-size:40px}
 }
 @media(max-width:560px){
-.tabbar{margin-top:-10px;flex-wrap:wrap}
+.tabbar{flex-wrap:wrap}
 .tab-btn{flex:1 1 0;justify-content:center;padding:9px 8px;font-size:13.5px;white-space:nowrap}
 .wrap{padding:10px max(9px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
 .banner{padding:14px;gap:12px}
-.term{width:36px;height:36px;font-size:15px;border-radius:8px}
-.b-title h1{font-size:18px}
-.b-big .num{font-size:38px}
+.b-title h1{font-size:20px}
+.mods-grid{grid-template-columns:repeat(2,1fr)}
+.strat-grid{grid-template-columns:1fr}
 .chips{grid-template-columns:repeat(2,1fr)}
 .stat-boxes{grid-template-columns:repeat(2,1fr)}
 .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 4px}
@@ -253,15 +278,6 @@ footer .scope{max-width:860px;margin:2px auto 0;font-size:11.5px;color:var(--ink
 .frow{grid-template-columns:70px 1fr 96px}
 .score-grid{grid-template-columns:1fr}
 .tomo-grid{grid-template-columns:1fr}
-table,thead,tbody,tr,td{display:block;width:100%}
-thead{display:none}
-tbody tr{border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:9px;background:rgba(255,255,255,.015)}
-tbody tr.trig-sell{background:rgba(255,77,109,.08)}
-tbody tr.trig-buy{background:rgba(46,230,168,.07)}
-tbody td{border-bottom:none;padding:2px 0;text-align:left!important;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-tbody td::before{content:attr(data-k);font-size:11px;color:var(--ink3);font-family:var(--sans);flex:0 0 auto}
-tbody td.c-name,tbody td.c-note{display:block}
-tbody td.c-name::before,tbody td.c-note::before{display:none}
 }
 
 /* iPhone 适配：防横向滚动、防点按灰闪、防横屏字号膨胀 */
@@ -274,10 +290,6 @@ body{overflow-x:clip}
 .card{padding:13px 13px}
 .btn{min-height:44px;padding:8px 16px;font-size:13px}
 .tab-btn{min-height:48px}
-.b-big .num{font-size:36px}
-.b-stats .v{font-size:17px}
-.b-stats .cell{padding:0 7px}
-.b-stats .v.time{font-size:11px}
 .mod-head .en{font-size:10px}
 .log{font-size:12.5px;line-height:1.9}
 .event .et{min-width:34px}
@@ -286,32 +298,34 @@ body{overflow-x:clip}
 .sbox .v{font-size:20px}
 }
 
-/* 布局重排：持仓页签 LIVE FLOW 内的统计盒与头部数据带重复，隐藏 */
-#panel-t .stat-boxes{display:none}
-
-/* 持仓总览紧凑行（手机）：两行看完关键信息，触发置顶，点一行展开细账 */
-@media(max-width:560px){
-#panel-t .holdings tbody{display:flex;flex-direction:column;gap:6px}
-#panel-t .holdings tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;padding:8px 11px;margin-bottom:0;order:3;cursor:pointer}
-#panel-t .holdings tbody tr.trig-sell{order:1}
-#panel-t .holdings tbody tr.trig-buy{order:2}
-#panel-t .holdings tbody tr:has(.st.near),#panel-t .holdings tbody tr:has(.st.nobuy){order:2}
-#panel-t .holdings tbody td{display:inline-flex;align-items:baseline;gap:5px;padding:0;border-bottom:none;width:auto;text-align:left!important}
-#panel-t .holdings td.c-name{order:1;flex:1 1 34%}
-#panel-t .holdings td.c-name::after{content:"›";color:var(--ink3);margin-left:2px}
-#panel-t .holdings tbody tr.open td.c-name::after{content:"⌄"}
-#panel-t .holdings td[data-k="现价"]{order:2}
-#panel-t .holdings td[data-k="涨跌幅"]{order:3}
-#panel-t .holdings td[data-k="距卖点"]{order:4;flex:1 1 40%;font-size:12.5px}
-#panel-t .holdings td[data-k="状态"]{order:5;margin-left:auto}
-#panel-t .holdings td[data-k="昨收"],#panel-t .holdings td[data-k="卖点"],#panel-t .holdings td[data-k="买点"],#panel-t .holdings td[data-k="持股数"]{display:none;order:6;flex:1 1 40%}
-#panel-t .holdings tbody tr.open td[data-k="昨收"],#panel-t .holdings tbody tr.open td[data-k="卖点"],#panel-t .holdings tbody tr.open td[data-k="买点"],#panel-t .holdings tbody tr.open td[data-k="持股数"]{display:inline-flex}
-#panel-t .holdings td[data-k="现价"]::before,#panel-t .holdings td[data-k="涨跌幅"]::before,#panel-t .holdings td[data-k="状态"]::before{display:none}
-}
 </style>
 </head>
 <body>
 <div class="wrap">
+
+<!-- HEADER（两页签共用） -->
+<header class="banner">
+<div class="h-left">
+<div class="term" aria-hidden="true">&gt;_</div>
+<div class="h-main">
+<div class="b-title"><h1>AI 盯盘指挥台</h1><span class="tag">全A股</span></div>
+<div class="status"><span class="dot idle" id="qDot"></span><span id="qStatus">正在拉取行情…</span></div>
+<span class="pill" id="qPill">卖点 = 昨收 ×1.025 · 买点 = 昨低 ×1.005 · 破昨低不接</span>
+<div class="h-actions"><button class="btn ghost" id="btnRefresh" type="button">立即刷新</button></div>
+</div>
+</div>
+<div class="h-mid">
+<div class="num" id="bigDelta">—</div>
+<div class="s1">今日市值变化 · 万元 · 实时重算</div>
+<div class="s2">已知股数 11 只合计 <span>· 永鼎 / 立昂微股数未记录不计入</span></div>
+</div>
+<div class="h-right">
+<div class="row"><span class="k">涨停</span><span class="v g" id="statZT">—</span></div>
+<div class="row"><span class="k">卖点触发</span><span class="v r" id="statSell">—</span></div>
+<div class="row"><span class="k">接近买点</span><span class="v" id="statNear">—</span></div>
+</div>
+<span id="statBuy" hidden></span><span id="statTime" hidden></span>
+</header>
 
 <!-- TAB BAR -->
 <nav class="tabbar" role="tablist" aria-label="指挥台视图切换">
@@ -321,56 +335,20 @@ body{overflow-x:clip}
 
 <div id="panel-t" role="tabpanel" aria-labelledby="tab-t">
 
-<!-- BANNER -->
-<header class="banner">
-<div class="b-top">
-<div class="term" aria-hidden="true">&gt;_</div>
-<div class="b-title"><h1>AI 盯盘指挥台</h1><span class="tag">持仓做T · 实时</span></div>
-<div class="status"><span class="dot idle" id="qDot"></span><span id="qStatus">正在拉取行情…</span></div>
-</div>
-<div class="b-mid">
-<div class="b-big">
-<div class="num" id="bigDelta">—</div>
-<div class="s1">今日市值变化 · 万元 · 实时重算</div>
-<div class="s2">已知股数 11 只合计 <span>· 永鼎 / 立昂微股数未记录不计入</span></div>
-</div>
-<button class="btn ghost" id="btnRefresh" type="button">立即刷新</button>
-</div>
-<div class="b-stats">
-<div class="cell"><span class="k">触发卖点</span><span class="v r" id="statSell">—</span></div>
-<div class="cell"><span class="k">涨停</span><span class="v g" id="statZT">—</span></div>
-<div class="cell"><span class="k">买点触发</span><span class="v" id="statBuy">—</span></div>
-<div class="cell"><span class="v time" id="statTime">数据时间 —</span></div>
-</div>
-<span class="pill" id="qPill">卖点 = 昨收 ×1.025 · 买点 = 昨低 ×1.005 · 破昨低不接</span>
-</header>
+<!-- MODULES -->
+<div class="mods-grid">
 
-<!-- HOLDINGS LIVE -->
-<section class="card holdings">
-<p class="card-title"><span>持仓总览 · 13 只 · 实时</span><span id="holdState">等待行情…</span></p>
-<div id="holdErr"></div>
-<div style="overflow-x:auto">
-<table>
-<thead><tr><th>股票</th><th class="num">现价</th><th class="num">涨跌幅</th><th class="num">昨收</th><th class="num">卖点</th><th class="num">距卖点</th><th class="num">买点</th><th>状态</th><th class="num">持股数</th></tr></thead>
-<tbody id="holdBody">
-<tr><td class="c-name" colspan="9" style="text-align:center;color:var(--ink3);padding:18px 0">正在拉取行情…</td></tr>
-</tbody>
-</table>
-</div>
-<p style="font-size:11.5px;color:var(--ink3);margin:10px 0 0" id="buyNote">买点取昨日最低价（东方财富日K）；若日K获取失败，买点改按昨收 ×0.97 估算并逐只标注「估算」。点任意一行可展开昨收 / 卖点 / 买点 / 持股数。</p>
+<section class="card">
+<div class="mod-head"><span class="glyph g-blue">预</span><h3>做T规则 <span class="en">RULES</span></h3><span class="sp"></span><span class="badge">生效中</span></div>
+<div class="mod-body"><p>价位按昨收 / 昨低自动算</p><p class="rule c-blue">卖点 = 昨收 +2.5% · 买点 = 昨日低点附近</p><p class="gray">2026-11-26 复盘定版 · 跌破前低不接</p></div>
+<div class="mod-foot"><span class="done">覆盖 <b>13</b> 只</span><div class="bar"><i style="width:100%"></i></div></div>
 </section>
 
-<!-- EVENT LOG: live triggers -->
-<section class="card" style="margin-top:12px">
-<p class="card-title"><span>EVENT LOG · 实时触发 · 每个信号都有依据</span><span id="eventCount">等待行情</span></p>
-<div id="eventLog">
-<div class="empty-state">行情到达后 · 按「标的 · 动作 · 依据 · 涨跌幅」逐条列出当前触发</div>
-</div>
+<section class="card">
+<div class="mod-head"><span class="glyph g-pink">盯</span><h3>实时盯盘 <span class="en">LIVE FEED</span></h3><span class="sp"></span><span class="badge" id="modFeedBadge">连接中</span></div>
+<div class="mod-body"><p>腾讯公开行情 · 页面直连</p><p class="rule c-pink">每 30 秒刷新一轮</p><p class="gray" id="modFeedNote">等待首轮数据…</p></div>
+<div class="mod-foot"><span class="done">已刷新 <b id="modFeedCount">0</b> 轮</span><div class="bar b-pink"><i id="modFeedBar" style="width:0%"></i></div></div>
 </section>
-
-<div class="grid">
-<!-- LEFT: ACTIONS -->
-<div class="col-l">
 
 <section class="card" id="modSellCard">
 <div class="mod-head"><span class="glyph g-amber">卖</span><h3>冲高卖出 <span class="en">SELL HIGH</span></h3><span class="sp"></span><span class="badge amber">实时</span></div>
@@ -390,13 +368,16 @@ body{overflow-x:clip}
 <div class="mod-foot"><span class="done">破位 <b id="modBreakCount">—</b></span><div class="bar b-purple"><i id="modBreakBar" style="width:0%"></i></div></div>
 </section>
 
+<section class="card">
+<div class="mod-head"><span class="glyph g-orange">盘</span><h3>收盘复盘 <span class="en">REVIEW</span></h3><span class="sp"></span><span class="badge idle">11-27 快照</span></div>
+<div class="mod-body"><p>对照最高最低 · 逐项打分</p><p class="rule c-orange">卖点 13/13 · 买点 1/13 · 方向 4/13</p><p class="gray">2026-11-27 收盘复盘 · 逻辑已修正</p></div>
+<div class="mod-foot"><span class="done">已处理 <b>13</b></span><div class="bar b-orange"><i style="width:100%"></i></div></div>
+</section>
+
 </div>
 
-<!-- RIGHT -->
-<div class="col-r">
-
 <!-- LIVE FLOW -->
-<section class="card">
+<section class="card" style="margin-top:12px">
 <p class="card-title"><span>LIVE FLOW · 预 → 盯 → 卖 → 接 → 破 → 盘</span><span id="flowState" style="color:var(--amber)">连接中</span></p>
 <div class="chips" id="flowChips">
 <div class="chip"><div class="ct"><span>—</span></div><div class="cs">等待行情</div></div>
@@ -420,37 +401,18 @@ body{overflow-x:clip}
 </div>
 </section>
 
-<!-- FACTOR: strongest holding live -->
-<section class="card">
-<p class="card-title"><span>当前标的 · 因子拆分</span><span id="factorState" style="color:var(--amber)">LIVE</span></p>
-<div id="factorBody">
-<div class="empty-state">等待行情 · 将按今日涨幅取持仓中最强一只拆分</div>
+<!-- HOLDINGS -->
+<section class="card holdings">
+<p class="card-title"><span>13 只持仓 · 实时</span><span id="holdState">等待行情…</span></p>
+<div id="holdErr"></div>
+<div class="hold-grid" id="holdBody">
+<div class="empty-state">正在拉取行情…</div>
 </div>
+<p style="font-size:11.5px;color:var(--ink3);margin:10px 0 0" id="buyNote">买点取昨日最低价（东方财富日K）；若日K获取失败，买点改按昨收 ×0.97 估算并逐只标注「估算」。</p>
 </section>
 
-</div>
-</div>
-
-<div class="split" style="margin-top:12px">
-<section class="card">
-<div class="mod-head"><span class="glyph g-blue">预</span><h3>做T规则 <span class="en">RULES</span></h3><span class="sp"></span><span class="badge">生效中</span></div>
-<div class="mod-body"><p>价位按昨收 / 昨低自动算</p><p class="rule c-blue">卖点 = 昨收 +2.5% · 买点 = 昨日低点附近</p><p class="gray">2026-11-26 复盘定版 · 跌破前低不接</p></div>
-<div class="mod-foot"><span class="done">覆盖 <b>13</b> 只</span><div class="bar"><i style="width:100%"></i></div></div>
-</section>
-
-<section class="card">
-<div class="mod-head"><span class="glyph g-pink">盯</span><h3>实时盯盘 <span class="en">LIVE FEED</span></h3><span class="sp"></span><span class="badge" id="modFeedBadge">连接中</span></div>
-<div class="mod-body"><p>腾讯公开行情 · 页面直连</p><p class="rule c-pink">每 30 秒刷新一轮</p><p class="gray" id="modFeedNote">等待首轮数据…</p></div>
-<div class="mod-foot"><span class="done">已刷新 <b id="modFeedCount">0</b> 轮</span><div class="bar b-pink"><i id="modFeedBar" style="width:0%"></i></div></div>
-</section>
-</div>
-
-<div class="split" style="margin-top:12px">
-<section class="card">
-<div class="mod-head"><span class="glyph g-orange">盘</span><h3>收盘复盘 <span class="en">REVIEW</span></h3><span class="sp"></span><span class="badge idle">11-27 快照</span></div>
-<div class="mod-body"><p>对照最高最低 · 逐项打分</p><p class="rule c-orange">卖点 13/13 · 买点 1/13 · 方向 4/13</p><p class="gray">2026-11-27 收盘复盘 · 逻辑已修正</p></div>
-<div class="mod-foot"><span class="done">已处理 <b>13</b></span><div class="bar b-orange"><i style="width:100%"></i></div></div>
-</section>
+<!-- TRIO: 今日战绩 / EVENT LOG / 明日关注 -->
+<div class="trio">
 
 <section class="card">
 <p class="card-title"><span>今日战绩 · 2026-11-27 复盘快照</span><span>信号曲线 · 11-27</span></p>
@@ -473,10 +435,15 @@ body{overflow-x:clip}
 </div>
 </div>
 </section>
-</div>
 
-<!-- TOMORROW: 11-27 snapshot -->
-<section class="card" style="margin-top:12px">
+<section class="card">
+<p class="card-title"><span>EVENT LOG · 实时触发 · 每个信号都有依据</span><span id="eventCount">等待行情</span></p>
+<div id="eventLog">
+<div class="empty-state">行情到达后 · 按「标的 · 动作 · 依据 · 涨跌幅」逐条列出当前触发</div>
+</div>
+</section>
+
+<section class="card">
 <p class="card-title"><span>明日关注 · 下个交易日 11-30 周一</span><span style="color:var(--amber)">11-27 复盘快照</span></p>
 <div class="tomo-grid">
 <div class="tomo-item"><div class="tk">涨停 6 只 · 防一日游</div><div class="tv2">长城 / 利通 / 宏昌 / 软件 / 永鼎 / 立昂微，周一若高开低走先减不追。</div></div>
@@ -486,13 +453,26 @@ body{overflow-x:clip}
 </div>
 </section>
 
-<!-- LOG -->
-<section class="card" style="margin-top:12px">
+</div>
+
+<!-- FACTOR + LOG -->
+<div class="split" style="margin-top:12px">
+
+<section class="card">
+<p class="card-title"><span>当前标的 · 因子拆分</span><span id="factorState" style="color:var(--amber)">LIVE</span></p>
+<div id="factorBody">
+<div class="empty-state">等待行情 · 将按今日涨幅取持仓中最强一只拆分</div>
+</div>
+</section>
+
+<section class="card">
 <p class="log-title"><span>$ tail -f run.log</span><span class="n" id="logCount">0 行</span></p>
 <div class="log" id="runLog">
 <div><span class="lt">--:--</span> 页面打开 · 正在连接公开行情…</div>
 </div>
 </section>
+
+</div>
 
 <footer>
 <span class="warn">真实行情输出 · 本人持仓 · 非投资建议</span>
@@ -504,109 +484,21 @@ body{overflow-x:clip}
 
 <div id="panel-scan" role="tabpanel" aria-labelledby="tab-scan" hidden>
 
-<!-- SCAN BANNER -->
-<header class="banner">
-<div class="b-top">
-<div class="term" aria-hidden="true">&gt;_</div>
-<div class="b-title"><h1>AI 战法扫描台</h1><span class="tag">强势池 · 前端扫描</span></div>
-<div class="status"><span class="dot idle" id="scanDot"></span><span id="scanStatus">待扫描 · 打开页签自动跑一轮</span></div>
-</div>
-<div class="b-mid">
-<div class="b-big">
-<div class="num" id="scanBig">—</div>
-<div class="s1">本轮信号 · 条 · 实时扫描</div>
-<div class="s2">强势池前 200 <span>· 逐只核 K 线前 40 只</span></div>
-</div>
-<button class="btn" id="btnScan" type="button">立即扫描</button>
-</div>
-<div class="b-stats">
-<div class="cell"><span class="k">信号</span><span class="v" id="scanStatSig">—</span></div>
-<div class="cell"><span class="k">共振</span><span class="v g" id="scanStatRes">—</span></div>
-<div class="cell"><span class="k">剔除</span><span class="v r" id="scanStatOut">—</span></div>
-<div class="cell"><span class="v time" id="scanStatTime">最近扫描 —</span></div>
+<!-- SCAN STATS -->
+<section class="card">
+<div class="scan-status-row"><span class="dot idle" id="scanDot"></span><span id="scanStatus">待扫描 · 打开页签自动跑一轮</span><span class="sp"></span><button class="btn" id="btnScan" type="button">立即扫描</button></div>
+<div class="stat-boxes">
+<div class="sbox"><div class="k a">信号</div><div class="v" id="scanStatSig">—</div><div class="s">总分 ≥60 · 命中战法</div></div>
+<div class="sbox"><div class="k g">共振</div><div class="v" id="scanStatRes">—</div><div class="s">命中 ≥2 套战法</div></div>
+<div class="sbox"><div class="k r">剔除</div><div class="v" id="scanStatOut">—</div><div class="s">候选未达门槛</div></div>
+<div class="sbox"><div class="k">最近扫描</div><div class="v" id="scanStatTime" style="font-size:14px">—</div><div class="s">打开页签自动跑一轮</div></div>
 </div>
 <span class="pill">6 套战法 · 因子打分满分 100 · 总分 ≥60 出信号</span>
-</header>
-
-<!-- EVENT LOG -->
-<section class="card" style="margin-top:12px">
-<p class="card-title"><span>EVENT LOG · 每个信号都有依据</span><span id="scanEventCount">0 条信号</span></p>
-<div id="scanEvents">
-<div class="empty-state"><b>暂无信号</b> · 扫描后按「标的 · 战法 · 依据 · 总分」逐条列出</div>
-</div>
+<span id="scanBig" hidden></span>
 </section>
 
-<div class="grid">
-<!-- LEFT -->
-<div class="col-l">
-
-<!-- STRONG POOL -->
-<section class="card">
-<p class="card-title"><span>强势池 · 涨幅前 10</span><span id="poolState">待拉取</span></p>
-<div id="poolBody">
-<div class="empty-state">扫描时同步拉取东方财富涨幅榜</div>
-</div>
-</section>
-
-<!-- FACTOR MODEL -->
-<section class="card">
-<p class="card-title"><span>因子拆分 · 总分最高个股</span><span id="scanFactorState">待扫描</span></p>
-<div id="scanFactorBody">
-<div class="f-head"><span class="stk" style="font-size:16.5px">扫描后填入命中个股</span><span class="badge idle">待命</span></div>
-<div class="f-rows">
-<div class="frow"><span class="fk">资金</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 40</span></div>
-<div class="frow"><span class="fk">日周月</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 25</span></div>
-<div class="frow"><span class="fk">题材</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 20</span></div>
-<div class="frow"><span class="fk">形态</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 10</span></div>
-<div class="frow"><span class="fk">均线</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 5</span></div>
-</div>
-<div class="f-total"><span class="tl">总分</span><span class="tv dim">—</span><span class="tn">满分 100 · 按依据打分</span></div>
-</div>
-</section>
-
-</div>
-
-<!-- RIGHT -->
-<div class="col-r">
-
-<!-- LIVE FLOW -->
-<section class="card">
-<p class="card-title"><span>LIVE FLOW · N字 → 倍量 → 粘合 → 箱体 → 鸭头 → 趋势</span><span id="scanFlowState">待扫描</span></p>
-<div class="flow">
-<div class="node n-blue" data-node="nwave"><div class="circ">N</div><div class="nn">N字反转</div><div class="ns">信号 0</div></div>
-<div class="node n-pink" data-node="peak"><div class="circ">倍</div><div class="nn">倍量过左峰</div><div class="ns">信号 0</div></div>
-<div class="node idle-node" data-node="glue"><span class="hotlab idle">待命</span><div class="circ">粘</div><div class="nn">均线粘合</div><div class="ns">信号 0</div></div>
-<div class="node idle-node" data-node="box"><div class="circ">箱</div><div class="nn">箱体突破</div><div class="ns">信号 0</div></div>
-<div class="node idle-node" data-node="duck"><div class="circ">鸭</div><div class="nn">老鸭头</div><div class="ns">信号 0</div></div>
-<div class="node idle-node" data-node="trend"><div class="circ">势</div><div class="nn">强势趋势</div><div class="ns">信号 0</div></div>
-</div>
-<div class="progress-line" id="scanProgress"></div>
-<div class="stat-boxes">
-<div class="sbox"><div class="k">标的池</div><div class="v" id="sbPool">—</div><div class="s">强势池前列</div></div>
-<div class="sbox"><div class="k a">候选</div><div class="v" id="sbCand">—</div><div class="s">逐只核 K 线</div></div>
-<div class="sbox"><div class="k r">累计剔除</div><div class="v" id="sbOut">—</div><div class="s">不过门槛不留</div></div>
-<div class="sbox"><div class="k g">日志</div><div class="v" id="sbScanTime" style="font-size:17px">—</div><div class="s">每步都有记录</div></div>
-</div>
-</section>
-
-<!-- SCAN LOG -->
-<section class="card">
-<p class="log-title"><span>$ tail -f scan.log</span><span class="n" id="scanLogCount">待扫描</span></p>
-<div class="log" id="scanLog">
-<div><span class="la">待扫描</span> · 打开本页签或点「立即扫描」启动</div>
-<div><span class="lt">步骤 1</span> · 拉当日强势池（东方财富涨幅榜前 200）</div>
-<div><span class="lt">步骤 2</span> · 前 40 只逐只拉日 K（70 根）算均线</div>
-<div><span class="lt">步骤 3</span> · 6 套战法逐项匹配</div>
-<div><span class="lt">步骤 4</span> · 因子打分 · 总分 ≥60 出信号</div>
-</div>
-</section>
-
-</div>
-</div>
-
-<div class="grid" style="margin-top:12px">
-<!-- LEFT: STRATEGIES -->
-<div class="col-l" id="stratCol">
+<!-- STRATEGIES -->
+<div class="strat-grid" id="stratCol">
 
 <section class="card" data-strat="nwave">
 <div class="mod-head"><span class="glyph g-blue">N</span><h3>N字反转 <span class="en">N-WAVE</span></h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
@@ -625,11 +517,6 @@ body{overflow-x:clip}
 <div class="mod-body"><p>多线收拢 · 等发散</p><p class="rule c-amber">M5&gt;M10&gt;M20&gt;M60</p><p class="gray">粘合越紧 · 爆发越强</p></div>
 <div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-amber"><i class="strat-bar" style="width:0%"></i></div></div>
 </section>
-
-</div>
-
-<!-- RIGHT: STRATEGIES -->
-<div class="col-r">
 
 <section class="card" data-strat="box">
 <div class="mod-head"><span class="glyph g-green">箱</span><h3>箱体突破</h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
@@ -650,7 +537,73 @@ body{overflow-x:clip}
 </section>
 
 </div>
+
+<!-- FLOW + FACTOR -->
+<div class="split" style="margin-top:12px">
+
+<section class="card">
+<p class="card-title"><span>LIVE FLOW · N字 → 倍量 → 粘合 → 箱体 → 鸭头 → 趋势</span><span id="scanFlowState">待扫描</span></p>
+<div class="flow">
+<div class="node n-blue" data-node="nwave"><div class="circ">N</div><div class="nn">N字反转</div><div class="ns">信号 0</div></div>
+<div class="node n-pink" data-node="peak"><div class="circ">倍</div><div class="nn">倍量过左峰</div><div class="ns">信号 0</div></div>
+<div class="node idle-node" data-node="glue"><span class="hotlab idle">待命</span><div class="circ">粘</div><div class="nn">均线粘合</div><div class="ns">信号 0</div></div>
+<div class="node idle-node" data-node="box"><div class="circ">箱</div><div class="nn">箱体突破</div><div class="ns">信号 0</div></div>
+<div class="node idle-node" data-node="duck"><div class="circ">鸭</div><div class="nn">老鸭头</div><div class="ns">信号 0</div></div>
+<div class="node idle-node" data-node="trend"><div class="circ">势</div><div class="nn">强势趋势</div><div class="ns">信号 0</div></div>
 </div>
+<div class="progress-line" id="scanProgress"></div>
+<div class="stat-boxes">
+<div class="sbox"><div class="k">标的池</div><div class="v" id="sbPool">—</div><div class="s">强势池前列</div></div>
+<div class="sbox"><div class="k a">候选</div><div class="v" id="sbCand">—</div><div class="s">逐只核 K 线</div></div>
+<div class="sbox"><div class="k r">累计剔除</div><div class="v" id="sbOut">—</div><div class="s">不过门槛不留</div></div>
+<div class="sbox"><div class="k g">日志</div><div class="v" id="sbScanTime" style="font-size:17px">—</div><div class="s">每步都有记录</div></div>
+</div>
+</section>
+
+<section class="card">
+<p class="card-title"><span>因子拆分 · 总分最高个股</span><span id="scanFactorState">待扫描</span></p>
+<div id="scanFactorBody">
+<div class="f-head"><span class="stk" style="font-size:16.5px">扫描后填入命中个股</span><span class="badge idle">待命</span></div>
+<div class="f-rows">
+<div class="frow"><span class="fk">资金</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 40</span></div>
+<div class="frow"><span class="fk">日周月</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 25</span></div>
+<div class="frow"><span class="fk">题材</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 20</span></div>
+<div class="frow"><span class="fk">形态</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 10</span></div>
+<div class="frow"><span class="fk">均线</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 5</span></div>
+</div>
+<div class="f-total"><span class="tl">总分</span><span class="tv dim">—</span><span class="tn">满分 100 · 按依据打分</span></div>
+</div>
+</section>
+
+</div>
+
+<!-- EVENT LOG -->
+<section class="card" style="margin-top:12px">
+<p class="card-title"><span>EVENT LOG · 每个信号都有依据</span><span id="scanEventCount">0 条信号</span></p>
+<div id="scanEvents">
+<div class="empty-state"><b>暂无信号</b> · 扫描后按「标的 · 战法 · 依据 · 总分」逐条列出</div>
+</div>
+</section>
+
+<!-- STRONG POOL -->
+<section class="card" style="margin-top:12px">
+<p class="card-title"><span>强势池 · 涨幅前 30</span><span id="poolState">待拉取</span></p>
+<div id="poolBody">
+<div class="empty-state">扫描时同步拉取东方财富涨幅榜</div>
+</div>
+</section>
+
+<!-- SCAN LOG -->
+<section class="card" style="margin-top:12px">
+<p class="log-title"><span>$ tail -f scan.log</span><span class="n" id="scanLogCount">待扫描</span></p>
+<div class="log" id="scanLog">
+<div><span class="la">待扫描</span> · 打开本页签或点「立即扫描」启动</div>
+<div><span class="lt">步骤 1</span> · 拉当日强势池（东方财富涨幅榜前 200）</div>
+<div><span class="lt">步骤 2</span> · 前 40 只逐只拉日 K（70 根）算均线</div>
+<div><span class="lt">步骤 3</span> · 6 套战法逐项匹配</div>
+<div><span class="lt">步骤 4</span> · 因子打分 · 总分 ≥60 出信号</div>
+</div>
+</section>
 
 <footer>
 <span class="warn">真实扫描输出 · 强势池范围 · 非投资建议</span>
@@ -691,13 +644,13 @@ if(j!==null){e.preventDefault();select(tabs[j],true);}
 });
 })();
 </script>
-
 <script>
 (function(){
 "use strict";
 function $(id){return document.getElementById(id);}
 function pad(n){return (n<10?"0":"")+n;}
 function f2(n){return (Math.round(n*100)/100).toFixed(2);}
+function fmtMoney(v){var a=Math.abs(v);var s=(v>0?"+":(v<0?"-":""));return s+(a>=10000?(f2(a/10000)+" 万元"):(Math.round(a)+" 元"));}
 function sign(n,d){var v=f2(Math.abs(n));return (n>0?"+":(n<0?"-":""))+ (d!==undefined?f2(Math.abs(n)):v);}
 function nowHM(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes());}
 function nowHMS(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());}
@@ -730,7 +683,7 @@ xhr.send(null);
 
 /* ============ HOLDINGS ============ */
 var HOLDINGS=[
-{code:"000066",name:"中国长城",shares:46000},
+{code:"000066",name:"中国长城",shares:46000,cost:17},
 {code:"002050",name:"三花智控",shares:10000},
 {code:"300054",name:"鼎龙股份",shares:4500},
 {code:"300467",name:"迅游科技",shares:7000},
@@ -834,14 +787,14 @@ return pct>=th;
 }
 function renderQuotes(ts){
 lastTs=ts||lastTs;
-var rows="", sellN=0, buyN=0, breakN=0, ztN=0, delta=0, deltaKnown=0;
+var cards="", sellN=0, buyN=0, breakN=0, ztN=0, nearN=0, delta=0, deltaKnown=0;
 var events=[], chips=[];
 var qd = quoteDate;
 var timeStr = lastTs.length>=14 ? (lastTs.substring(8,10)+":"+lastTs.substring(10,12)+":"+lastTs.substring(12,14)) : "—";
 var timeHM = lastTs.length>=12 ? (lastTs.substring(8,10)+":"+lastTs.substring(10,12)) : nowHM();
 for(var i=0;i<HOLDINGS.length;i++){
 var h=HOLDINGS[i], q=Q[h.code];
-if(!q){rows+='<tr><td class="c-name"><span class="stk-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span></td><td colspan="8" style="color:var(--ink3)">无数据</td></tr>';continue;}
+if(!q){cards+='<div class="hcard"><div class="hc-top"><div><span class="hc-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span><div class="hc-sub">无数据</div></div></div></div>';continue;}
 var sell=q.prevClose*1.025;
 var pl=PL[h.code];
 var buy=null, buyEst=false;
@@ -855,6 +808,9 @@ if(sellTrig){sellN++;}
 if(buyTrig){buyN++;}
 if(broken){breakN++;}
 if(zt){ztN++;}
+/* 接近买点口径：现价高于买点、差距≤2%、未触发买点、未破位 */
+var nearBuy=(buy!==null&&!buyTrig&&!broken&&q.price>buy&&((q.price-buy)/buy*100)<=2);
+if(nearBuy){nearN++;}
 if(h.shares){delta+=h.shares*(q.price-q.prevClose);deltaKnown++;}
 var distSell=(sell-q.price)/q.price*100;
 var status, stCls;
@@ -865,17 +821,25 @@ else if(buyTrig){status="触及买点";stCls="buy";}
 else if(distSell<=1.5){status="临近卖点";stCls="near";}
 else{status="区间内";stCls="";}
 var rowCls=sellTrig?"trig-sell":(buyTrig?"trig-buy":"");
-rows+='<tr class="'+rowCls+'">'
-+'<td class="c-name"><span class="stk-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span>'+(q.mismatch?'<div style="color:var(--red2);font-size:11px">接口名称：'+q.name+' · 与清单不符</div>':"")+'</td>'
-+'<td class="num price" data-k="现价">'+f2(q.price)+'</td>'
-+'<td class="num '+(q.pct>=0?"chg-up":"chg-down")+'" data-k="涨跌幅">'+(zt?'<span class="zt">涨停</span>':"")+(q.pct>=0?"+":"")+f2(q.pct)+'%</td>'
-+'<td class="num" data-k="昨收">'+f2(q.prevClose)+'</td>'
-+'<td class="num" data-k="卖点">'+f2(sell)+'</td>'
-+'<td class="num" data-k="距卖点">'+(sellTrig?('<span style="color:var(--red2);font-weight:700">已过 +'+f2((q.price-sell)/sell*100)+'%</span>'):("还差 "+f2(distSell)+"%"))+'</td>'
-+'<td class="num" data-k="买点">'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber);font-size:10.5px">估算</span>':"")):"计算中")+'</td>'
-+'<td data-k="状态"><span class="st '+stCls+'">'+status+'</span></td>'
-+'<td class="num" data-k="持股数">'+(h.shares?h.shares.toLocaleString("en-US"):'<span style="color:var(--ink3)">未记录</span>')+'</td>'
-+'</tr>';
+var distBuy=(buy!==null)?((q.price-buy)/buy*100):null;
+var dayPL=h.shares?(q.price-q.prevClose)*h.shares:null;
+var floatPL=(h.cost&&h.shares)?(q.price-h.cost)*h.shares:null;
+cards+='<div class="hcard '+rowCls+'">'
++'<div class="hc-top"><div><span class="hc-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span>'
++(q.mismatch?'<div style="color:var(--red2);font-size:11px">接口名称：'+q.name+' · 与清单不符</div>':"")
++'<div class="hc-sub">'+(h.shares?h.shares.toLocaleString("en-US")+" 股":"股数未记录")+' · 成本 '+(h.cost?f2(h.cost)+" 元":"未记录")+' · 浮亏 '+(floatPL!==null?('<span class="'+(floatPL>0?"pos":(floatPL<0?"neg":""))+'">'+fmtMoney(floatPL)+'</span>'):"未记录")+'</div></div>'
++'<span class="st '+stCls+'">'+status+'</span></div>'
++'<div class="hc-price"><span class="p">'+f2(q.price)+'</span><span class="'+(q.pct>=0?"chg-up":"chg-down")+'">'+(zt?'<span class="zt">涨停</span>':"")+(q.pct>=0?"+":"")+f2(q.pct)+'%</span></div>'
++'<div class="hc-grid">'
++'<div class="c"><div class="k">高</div><div class="v">'+f2(q.high)+'</div></div>'
++'<div class="c"><div class="k">低</div><div class="v">'+f2(q.low)+'</div></div>'
++'<div class="c"><div class="k">昨收</div><div class="v">'+f2(q.prevClose)+'</div></div>'
++'<div class="c"><div class="k">昨低</div><div class="v">'+((pl&&pl.low)?f2(pl.low):"—")+'</div></div>'
++'</div>'
++'<div class="hc-pts"><span>卖点 <b>'+f2(sell)+'</b> <span class="d-sell">'+(sellTrig?("已过 +"+f2((q.price-sell)/sell*100)+"%"):("还差 "+f2(distSell)+"%"))+'</span></span>'
++'<span>买点 <b>'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber);font-size:10.5px">估算</span>':"")):"计算中")+'</b>'+(distBuy!==null?(' <span class="d-buy">'+(buyTrig?"已触及":("距 "+f2(distBuy)+"%"))+'</span>'):"")+'</span></div>'
++'<div class="hc-day">今日盈亏 '+(dayPL!==null?('<b class="'+(dayPL>0?"pos":(dayPL<0?"neg":""))+'">'+fmtMoney(dayPL)+'</b>'):'未记录')+'</div>'
++'</div>';
 chips.push({name:h.name,pct:q.pct,zt:zt,price:q.price});
 if(sellTrig){events.push({t:timeHM,cls:"",label:"命中",title:h.name+" · 冲高卖出",basis:"依据 · 现价 "+f2(q.price)+" 过卖点 "+f2(sell)+"（昨收 "+f2(q.prevClose)+" ×1.025）",pct:q.pct});}
 if(broken){events.push({t:timeHM,cls:"purple",label:"不接",title:h.name+" · 破位不接",basis:"依据 · 现价 "+f2(q.price)+" 跌破昨低 "+f2(pl.low)+" · 按规则不接",pct:q.pct});}
@@ -889,6 +853,7 @@ bigEl.className="num "+(dWan>0?"up":(dWan<0?"down":""));
 $("statSell").textContent=sellN+" 只";
 $("statZT").textContent=ztN+" 只";
 $("statBuy").textContent=buyN+" 只";
+$("statNear").textContent=nearN+" 只";
 $("statTime").textContent="数据时间 "+(qd?qd+" ":"")+timeStr;
 var sp=shParts();
 var qdNum=qd?qd.replace(/-/g,""):"";
@@ -901,7 +866,6 @@ else if(lunch&&qdNum===sp.ymd){statusTxt="午间休市 · 数据为今日最新 
 else{statusTxt="已收盘 · 数据为 "+(qd||"最近交易日")+" 收盘";dotCls="dot idle";}
 $("qDot").className=dotCls;
 $("qStatus").textContent=statusTxt;
-$("qPill").textContent="触发 · 卖点 "+sellN+" · 买点 "+buyN+" · 破位 "+breakN+" · 涨停 "+ztN;
 $("holdState").textContent=(liveNow?"实时 · ":"")+ "数据时间 "+(qd||"")+" "+timeStr+" · 腾讯行情";
 $("flowState").textContent=liveNow?"LIVE":"已收盘";$("flowState").style.color=liveNow?"var(--green)":"var(--ink3)";
 $("flowFeedNs").textContent="已刷新 "+refreshRounds+" 轮";
@@ -952,7 +916,7 @@ $("eventLog").innerHTML='<div class="empty-state">当前无触发 · 13 只均�
 $("eventCount").textContent="0 条触发 · "+timeHM+" 更新";
 }
 /* holdings table */
-$("holdBody").innerHTML=rows;
+$("holdBody").innerHTML=cards;
 /* factor: strongest holding */
 renderFactor(chips.length?chips[0].name:null);
 if(refreshRounds===1){addLog('<span class="lt">'+nowHMS()+'</span> <span class="lg">行情已连接</span> · 13 只 · 数据时间 '+timeStr);}
@@ -1118,9 +1082,9 @@ else{pool=diff;}
 if(!pool.length){throw new Error("empty pool");}
 var ztCount=0;
 for(var z=0;z<pool.length;z++){if((pool[z].f3||0)>=9.8){ztCount++;}}
-/* pool top10 */
+/* pool top30 */
 var ph="";
-for(var t=0;t<Math.min(10,pool.length);t++){
+for(var t=0;t<Math.min(30,pool.length);t++){
 var s=pool[t];
 ph+='<div class="pool-row"><span><span class="pn">'+(s.f14||"")+'</span><span class="pc">'+(s.f12||"")+'</span></span><span class="pv"><span style="color:var(--ink2)">'+f2((s.f2||0))+'</span> · <span style="color:var(--red2)">+'+f2((s.f3||0))+'%</span></span></div>';
 }
@@ -1267,7 +1231,6 @@ scanLog('<span class="lt">'+nowHMS()+'</span> <span class="lg">完工</span> · 
 
 /* ============ WIRING ============ */
 $("btnRefresh").addEventListener("click",function(){loadQuotes();});
-$("holdBody").addEventListener("click",function(e){var tr=e.target.closest("tr");if(tr&&tr.cells.length>1)tr.classList.toggle("open");});
 $("btnScan").addEventListener("click",function(){runScan();});
 window.__startScan=function(){runScan();};
 loadQuotes();
