@@ -470,8 +470,8 @@ body{overflow-x:clip}
 </section>
 
 <section class="card">
-<div class="mod-head"><span class="glyph g-orange">盘</span><h3>收盘复盘 <span class="en">REVIEW</span></h3><span class="sp"></span><span class="badge idle">11-27 快照</span></div>
-<div class="mod-body"><p>对照最高最低 · 逐项打分</p><p class="rule c-orange">卖点 13/13 · 买点 1/13 · 方向 4/13</p><p class="gray">2026-11-27 收盘复盘 · 逻辑已修正</p></div>
+<div class="mod-head"><span class="glyph g-orange">盘</span><h3>收盘复盘 <span class="en">REVIEW</span></h3><span class="sp"></span><span class="badge idle" id="rModBadge">11-27 快照</span></div>
+<div class="mod-body"><p>对照最高最低 · 逐项打分</p><p class="rule c-orange" id="rModScore">卖点 13/13 · 买点 1/13 · 方向 4/13</p><p class="gray" id="rModDate">2026-11-27 收盘复盘 · 逻辑已修正</p></div>
 <div class="mod-foot"><span class="done">已处理 <b>13</b></span><div class="bar b-orange"><i style="width:100%"></i></div></div>
 </section>
 
@@ -492,7 +492,7 @@ body{overflow-x:clip}
 <div class="node" id="flowSellNode"><div class="circ">卖</div><div class="nn">冲高卖出</div><div class="ns" id="flowSellNs">信号 —</div></div>
 <div class="node" id="flowBuyNode"><div class="circ">接</div><div class="nn">回落接回</div><div class="ns" id="flowBuyNs">信号 —</div></div>
 <div class="node" id="flowBreakNode"><div class="circ">破</div><div class="nn">破位不接</div><div class="ns" id="flowBreakNs">信号 —</div></div>
-<div class="node done"><div class="circ">盘</div><div class="nn">收盘复盘</div><div class="ns">11-27 快照</div></div>
+<div class="node done"><div class="circ">盘</div><div class="nn">收盘复盘</div><div class="ns" id="rFlowDate">11-27 快照</div></div>
 </div>
 <div class="stat-boxes">
 <div class="sbox"><div class="k">标的池</div><div class="v">13 <small>只</small></div><div class="s">全部持仓</div></div>
@@ -516,25 +516,26 @@ body{overflow-x:clip}
 <div class="trio">
 
 <section class="card">
-<p class="card-title"><span>今日战绩 · 2026-11-27 复盘快照</span><span>信号曲线 · 11-27</span></p>
+<p class="card-title"><span id="rStatsTitle">今日战绩 · 2026-11-27 复盘快照</span><span id="rStatsCurve">信号曲线 · 11-27</span></p>
 <div class="score-grid">
 <div>
-<div class="sc-row"><span class="k">开工 · 开盘预测卖点信号</span><span class="v">13 条</span></div>
-<div class="sc-row"><span class="k">收盘 · 卖点命中</span><span class="v g">13 / 13</span></div>
-<div class="sc-row"><span class="k">收盘 · 当日回血</span><span class="v g">+18.8 万</span></div>
-<div class="sc-row"><span class="k">收盘 · 全涨 · 涨停</span><span class="v">13 / 13 · 6 只</span></div>
+<div class="sc-row"><span class="k">开工 · 开盘预测卖点信号</span><span class="v" id="rPlanSignals">13 条</span></div>
+<div class="sc-row"><span class="k">收盘 · 卖点命中</span><span class="v g" id="rSellHit">13 / 13</span></div>
+<div class="sc-row"><span class="k">收盘 · 当日回血</span><span class="v g" id="rDayPL">+18.8 万</span></div>
+<div class="sc-row"><span class="k">收盘 · 全涨 · 涨停</span><span class="v" id="rAllUp">13 / 13 · 6 只</span></div>
 <div class="bar b-green sc-bar"><i style="width:100%"></i></div>
-<div class="sc-note">买点命中 1/13 · 方向命中 4/13 · 当日核对 104 只次<br>复盘结论：卖点按昨收 +2~3%、买点下移到昨天低点附近、跌破前低不接 · 已写入实时价位规则 · 此卡为 11-27 收盘快照，非实时</div>
+<div class="sc-note" id="rStatsNote">买点命中 1/13 · 方向命中 4/13 · 当日核对 104 只次</div>
+<div class="sc-note" id="rConclusion">复盘结论：卖点按昨收 +2~3%、买点下移到昨天低点附近、跌破前低不接 · 已写入实时价位规则 · 此卡为 11-27 收盘快照，非实时</div>
 </div>
 <div>
-<div class="spark-cap">中国长城 · 11-27 分时</div>
+<div class="spark-cap" id="rSparkName">中国长城 · 11-27 分时</div>
 <svg width="168" height="40" viewBox="0 0 168 40" fill="none" aria-hidden="true">
 <polyline points="2,36 28,27.5 55,25.4 82,21.5 108,17.3 135,7.6 164,4" stroke="#2ee6a8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="164" cy="4" r="3" fill="#2ee6a8"/>
 <text x="2" y="12" fill="#5d6b8a" font-size="8" font-family="monospace">10.60</text>
 <text x="138" y="12" fill="#e9eef8" font-size="8" font-family="monospace">11.66</text>
 </svg>
-<div class="spark-cap" style="text-align:right">10.60 → 11.66 · 封涨停</div>
+<div class="spark-cap" style="text-align:right" id="rSparkCap">10.60 → 11.66 · 封涨停</div>
 </div>
 </div>
 </section>
@@ -548,8 +549,8 @@ body{overflow-x:clip}
 
 <!-- REVIEW-LOG-SNAPSHOT 2026-11-27：每日收盘后替换为当天复盘 -->
 <section class="card">
-<p class="card-title"><span>EVENT LOG · 复盘记录 · 2026-11-27</span><span style="color:var(--amber)">收盘快照 · 非实时</span></p>
-<div>
+<p class="card-title"><span id="rLogTitle">EVENT LOG · 复盘记录 · 2026-11-27</span><span style="color:var(--amber)">收盘快照 · 非实时</span></p>
+<div id="rLog">
 <div class="event"><span class="et">09:15</span><span class="hit">预测</span><div class="em"><div class="t1">开盘前计划 · 13 只价位表</div><div class="t2">依据 · 卖点 = 昨收 +2.5%、买点 = 昨低附近 · 计划与当日预测已发微信</div></div></div>
 <div class="event"><span class="et">盘中</span><span class="hit green">盯盘</span><div class="em"><div class="t1">每半小时检查 · 全天 6 轮</div><div class="t2">依据 · 交易时段逐只核对卖点 / 买点 / 破位 · 有做 T 机会即微信提醒</div></div></div>
 <div class="event"><span class="et">11-27</span><span class="hit">涨停</span><div class="em"><div class="t1">中国长城 · 封涨停</div><div class="t2">依据 · 10.60 → 11.66 · 当日封板</div></div><span class="ep">+10.00%</span></div>
@@ -559,8 +560,8 @@ body{overflow-x:clip}
 </section>
 
 <section class="card">
-<p class="card-title"><span>明日关注 · 下个交易日 11-30 周一</span><span style="color:var(--amber)">11-27 复盘快照</span></p>
-<div class="tomo-grid">
+<p class="card-title"><span id="rTomoTitle">明日关注 · 下个交易日 11-30 周一</span><span style="color:var(--amber)" id="rTomoBadge">11-27 复盘快照</span></p>
+<div class="tomo-grid" id="rTomo">
 <div class="tomo-item"><div class="tk">涨停 6 只 · 防一日游</div><div class="tv2">长城 / 利通 / 宏昌 / 软件 / 永鼎 / 立昂微，周一若高开低走先减不追。</div></div>
 <div class="tomo-item"><div class="tk">鼎龙 · 高开回落风险</div><div class="tv2">11-27 +18.87% 尾盘拉升，周一冲高先看量能，卖点按新昨收重算。</div></div>
 <div class="tomo-item"><div class="tk">迅游 · 看企稳确认</div><div class="tv2">11-27 探低 26.91 后收 29.29，周一站稳 29.15 上方才算企稳。</div></div>
@@ -760,6 +761,38 @@ if(j!==null){e.preventDefault();select(tabs[j],true);}
 });
 });
 })();
+</script>
+<script>
+/* REVIEW-DATA-START */
+var REVIEW = {
+date:"2026-11-27", dateShort:"11-27",
+scores:"卖点 13/13 · 买点 1/13 · 方向 4/13",
+statsTitle:"今日战绩 · 2026-11-27 复盘快照",
+curveLabel:"信号曲线 · 11-27",
+planSignals:"13 条",
+sellHit:"13 / 13",
+buyHit:"1/13", dirHit:"4/13", checks:"104",
+dayPL:"+18.8 万",
+allUp:"13 / 13 · 6 只",
+conclusion:"卖点按昨收 +2~3%、买点下移到昨天低点附近、跌破前低不接",
+sparkName:"中国长城 · 11-27 分时",
+sparkCap:"10.60 → 11.66 · 封涨停",
+log:[
+{t:"09:15",cls:"",label:"预测",title:"开盘前计划 · 13 只价位表",basis:"依据 · 卖点 = 昨收 +2.5%、买点 = 昨低附近 · 计划与当日预测已发微信",pct:""},
+{t:"盘中",cls:"green",label:"盯盘",title:"每半小时检查 · 全天 6 轮",basis:"依据 · 交易时段逐只核对卖点 / 买点 / 破位 · 有做 T 机会即微信提醒",pct:""},
+{t:"11-27",cls:"",label:"涨停",title:"中国长城 · 封涨停",basis:"依据 · 10.60 → 11.66 · 当日封板",pct:"+10.00%"},
+{t:"11-27",cls:"green",label:"今日之星",title:"鼎龙股份 · 尾盘拉升",basis:"依据 · 收盘 +18.87% · 13 只中涨幅第一",pct:"+18.87%"},
+{t:"15:10",cls:"purple",label:"复盘",title:"复盘打分 · 今日回血约 +18.8 万",basis:"依据 · 卖点命中 13/13 · 买点命中 1/13 · 方向命中 4/13 · 结论已写入价位规则",pct:""}
+],
+nextLabel:"11-30 周一",
+tomorrow:[
+{tk:"涨停 6 只 · 防一日游",tv:"长城 / 利通 / 宏昌 / 软件 / 永鼎 / 立昂微，周一若高开低走先减不追。"},
+{tk:"鼎龙 · 高开回落风险",tv:"11-27 +18.87% 尾盘拉升，周一冲高先看量能，卖点按新昨收重算。"},
+{tk:"迅游 · 看企稳确认",tv:"11-27 探低 26.91 后收 29.29，周一站稳 29.15 上方才算企稳。"},
+{tk:"周一开盘 · 价位自动重算",tv:"本页打开即按最新昨收 / 昨低重算全部 13 只卖点 / 买点。"}
+]
+};
+/* REVIEW-DATA-END */
 </script>
 <script>
 (function(){
@@ -1426,10 +1459,40 @@ use(tb);
 }
 }
 
+/* ============ REVIEW SNAPSHOT RENDER ============ */
+function renderReview(){
+var R=window.REVIEW; if(!R){return;}
+function set(id,txt){var el=$(id);if(el){el.textContent=txt;}}
+set("rModBadge",R.dateShort+" 快照");
+set("rModScore",R.scores);
+set("rModDate",R.date+" 收盘复盘 · 逻辑已修正");
+set("rFlowDate",R.dateShort+" 快照");
+set("rStatsTitle",R.statsTitle);
+set("rStatsCurve",R.curveLabel);
+set("rPlanSignals",R.planSignals);
+set("rSellHit",R.sellHit);
+set("rDayPL",R.dayPL);
+set("rAllUp",R.allUp);
+set("rStatsNote","买点命中 "+R.buyHit+" · 方向命中 "+R.dirHit+" · 当日核对 "+R.checks+" 只次");
+set("rConclusion","复盘结论："+R.conclusion+" · 已写入实时价位规则 · 此卡为 "+R.dateShort+" 收盘快照，非实时");
+set("rSparkName",R.sparkName);
+set("rSparkCap",R.sparkCap);
+set("rLogTitle","EVENT LOG · 复盘记录 · "+R.date);
+var lh="";
+for(var i=0;i<R.log.length;i++){var e=R.log[i];lh+='<div class="event"><span class="et">'+e.t+'</span><span class="hit '+e.cls+'">'+e.label+'</span><div class="em"><div class="t1">'+e.title+'</div><div class="t2">'+e.basis+'</div></div>'+(e.pct?('<span class="ep">'+e.pct+'</span>'):"")+'</div>';}
+var logEl=$("rLog"); if(logEl){logEl.innerHTML=lh;}
+set("rTomoTitle","明日关注 · 下个交易日 "+R.nextLabel);
+set("rTomoBadge",R.dateShort+" 复盘快照");
+var th="";
+for(var j=0;j<R.tomorrow.length;j++){var t2=R.tomorrow[j];th+='<div class="tomo-item"><div class="tk">'+t2.tk+'</div><div class="tv2">'+t2.tv+'</div></div>';}
+var tomoEl=$("rTomo"); if(tomoEl){tomoEl.innerHTML=th;}
+}
+
 /* ============ WIRING ============ */
 $("btnRefresh").addEventListener("click",function(){loadQuotes();});
 $("btnScan").addEventListener("click",function(){runScan();});
 window.__startScan=function(){runScan();};
+renderReview();
 loadQuotes();
 setInterval(loadQuotes,30000);
 })();
