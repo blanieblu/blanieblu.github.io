@@ -325,6 +325,39 @@ body{overflow-x:clip}
 #btnRefresh{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;background:var(--green);color:#04150d;border:none;font-weight:800;font-size:14.5px;padding:13px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 1px rgba(46,230,168,.4);min-height:48px;cursor:pointer}
 #btnRefresh:active{transform:scale(.96)}
 @media(min-width:640px){.h-mid .num{font-size:44px}}
+/* 头部再压缩 + 持仓照 App 版 HoldingRow 规格（2026-11-27 用户反馈） */
+.banner{padding:10px 12px;gap:8px}
+.term{width:40px;height:40px;font-size:17px;border-radius:9px}
+.b-title h1{font-size:18px}
+.status{font-size:11.5px;margin-top:4px}
+.pill{font-size:11px;margin-top:5px;padding:2px 7px}
+.h-mid{flex:0 1 128px;text-align:left}
+.h-mid .num{font-size:24px;line-height:1.05}
+.h-mid .s1{font-size:11px;margin-top:3px}
+.h-mid .s2{font-size:11px;margin-top:1px}
+.h-right{flex:1 1 160px;grid-template-columns:repeat(3,1fr);gap:6px}
+.h-right .row{align-items:flex-start;text-align:left}
+.h-right .k{font-size:11px}
+.h-right .v{font-size:15px}
+.hold-grid{gap:8px}
+.hcard{padding:11px 12px}
+.hc-name{font-size:15px}
+.hc-sub{font-size:11px}
+.hc-price{margin-top:6px;gap:7px}
+.hc-price .p{font-size:20px;line-height:1.2}
+.hc-price .chg-up,.hc-price .chg-down{font-size:12px}
+.hc-grid{gap:6px;margin-top:8px}
+.hc-grid .c{border:none;background:none;padding:0}
+.hc-grid .k{font-size:11px}
+.hc-grid .v{font-size:11px;font-weight:600}
+.hc-pts{font-size:11px;margin-top:6px;gap:4px 12px}
+.st{font-size:10px}
+@media(min-width:640px){
+.h-mid{flex:1 1 auto;text-align:center}
+.h-mid .num{font-size:30px}
+.h-right{flex:0 0 158px;display:flex;flex-direction:column;gap:9px;border-left:1px solid var(--line);padding-left:18px}
+.h-right .row{flex-direction:row;justify-content:space-between;align-items:baseline;text-align:left}
+}
 </style>
 </head>
 <body>
@@ -866,8 +899,7 @@ cards+='<div class="hcard '+rowCls+'">'
 +'<div class="c"><div class="k">昨低</div><div class="v">'+((pl&&pl.low)?f2(pl.low):"—")+'</div></div>'
 +'</div>'
 +'<div class="hc-pts"><span>卖点 <b>'+f2(sell)+'</b> <span class="d-sell">'+(sellTrig?("已过 +"+f2((q.price-sell)/sell*100)+"%"):("还差 "+f2(distSell)+"%"))+'</span></span>'
-+'<span>买点 <b>'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber);font-size:10.5px">估算</span>':"")):"计算中")+'</b>'+(distBuy!==null?(' <span class="d-buy">'+(buyTrig?"已触及":("距 "+f2(distBuy)+"%"))+'</span>'):"")+'</span></div>'
-+'<div class="hc-day">今日盈亏 '+(dayPL!==null?('<b class="'+(dayPL>0?"pos":(dayPL<0?"neg":""))+'">'+fmtMoney(dayPL)+'</b>'):'未记录')+'</div>'
++'<span>买点 <b>'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber);font-size:10.5px">估算</span>':"")):"计算中")+'</b>'+(distBuy!==null?(' <span class="d-buy">'+(buyTrig?"已触及":("距 "+f2(distBuy)+"%"))+'</span>'):"")+'<span>今日盈亏 '+(dayPL!==null?('<b class="'+(dayPL>0?"pos":(dayPL<0?"neg":""))+'">'+fmtMoney(dayPL)+'</b>'):'未记录')+'</span></div>'
 +'</div>';
 chips.push({name:h.name,pct:q.pct,zt:zt,price:q.price});
 if(sellTrig){events.push({t:timeHM,cls:"",label:"命中",title:h.name+" · 冲高卖出",basis:"依据 · 现价 "+f2(q.price)+" 过卖点 "+f2(sell)+"（昨收 "+f2(q.prevClose)+" ×1.025）",pct:q.pct});}
