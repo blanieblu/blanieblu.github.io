@@ -391,6 +391,15 @@ body{overflow-x:clip}
 .h-mid .num{font-size:28px}
 .h-right{border-left:1px solid var(--line);padding-left:16px;gap:7px}
 }
+
+/* 持仓战法判定行（2026-11-27 新增） */
+.hc-verdict{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:11px;color:var(--ink2)}
+.hc-verdict b{color:var(--ink)}
+.hv-chip{font-weight:800;font-size:10.5px;padding:2px 7px;border-radius:999px}
+.hv-wave{background:rgba(46,230,168,.15);color:var(--green)}
+.hv-day{background:rgba(88,166,255,.15);color:#58a6ff}
+.hv-no{background:rgba(139,148,158,.18);color:#9aa7b1}
+.hv-basis{flex:1 1 100%;color:var(--ink3);font-size:10.5px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -850,6 +859,7 @@ $("holdErr").innerHTML="";
 if(firstTs.length>=8){quoteDate=firstTs.substring(0,4)+"-"+firstTs.substring(4,6)+"-"+firstTs.substring(6,8);}
 renderQuotes(firstTs);
 if(quoteDate&&prevLowDate!==quoteDate){prevLowDate=quoteDate;loadPrevLows(quoteDate);}
+loadHoldingVerdicts();
 }
 function loadPrevLows(qdate){
 var pending=HOLDINGS.length, okCount=0;
@@ -932,6 +942,7 @@ cards+='<div class="hcard '+rowCls+'">'
 +'</div>'
 +'<div class="hc-pts"><span>卖点 <b>'+f2(sell)+'</b> <span class="d-sell">'+(sellTrig?("已过 +"+f2((q.price-sell)/sell*100)+"%"):("还差 "+f2(distSell)+"%"))+'</span></span>'
 +'<span>买点 <b>'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber);font-size:10.5px">估算</span>':"")):"计算中")+'</b>'+(distBuy!==null?(' <span class="d-buy">'+(buyTrig?"已触及":("距 "+f2(distBuy)+"%"))+'</span>'):"")+'<span>今日盈亏 '+(dayPL!==null?('<b class="'+(dayPL>0?"pos":(dayPL<0?"neg":""))+'">'+fmtMoney(dayPL)+'</b>'):'未记录')+'</span></div>'
++verdictRow(h.code)
 +'</div>';
 chips.push({name:h.name,pct:q.pct,zt:zt,price:q.price});
 if(sellTrig){events.push({t:timeHM,cls:"",label:"命中",title:h.name+" · 冲高卖出",basis:"依据 · 现价 "+f2(q.price)+" 过卖点 "+f2(sell)+"（昨收 "+f2(q.prevClose)+" ×1.025）",pct:q.pct});}
@@ -1321,6 +1332,67 @@ scanLog('<span class="lt">'+nowHMS()+'</span> <span class="lg">信号</span> '+s
 }
 }
 scanLog('<span class="lt">'+nowHMS()+'</span> <span class="lg">完工</span> · 信号 '+signals.length+' 条 · 共振 '+resN+' · 剔除 '+outN+' 只');
+}
+
+/* ============ HOLDING VERDICTS （持仓战法判定 · 与 App 同一判定规则） ============ */
+var HV={}, hvDate="";
+var TREND_KEYS={trend:1,duck:1,nwave:1,box:1,peak:1};
+function verdictRow(code){
+var v=HV[code];
+if(!v){return '<div class="hc-verdict"><span style="color:var(--ink3)">战法判定 · 计算中…</span></div>';}
+if(v.nodata){return '<div class="hc-verdict"><span class="hv-chip hv-no">判定</span><span>K 线数据不足 · 不硬判</span></div>';}
+return '<div class="hc-verdict"><span class="hv-chip '+v.cls+'">'+v.type+'</span><span>战法 <b>'+v.strat+'</b></span><span>总分 <b>'+f2(v.total)+'</b></span><span class="hv-basis">'+v.basis+'</span></div>';
+}
+function verdictOf(bars,res){
+var n=bars.length,i=n-1,closes=[];
+for(var k=0;k<n;k++){closes.push(bars[k].c);}
+var ma60=maAt(closes,60,i), close=closes[i];
+var ret20=(i>=20)?(close/closes[i-20]-1):0;
+var prevLow=(i>=1)?bars[i-1].l:null;
+var hitKeys={}, hasTrend=false;
+for(var j=0;j<res.hits.length;j++){hitKeys[res.hits[j].key]=1;}
+for(var tk in TREND_KEYS){if(hitKeys[tk]){hasTrend=true;break;}}
+var firstHit=res.hits.length?res.hits[0]:null;
+var stratTxt=firstHit?stratName(firstHit.key).name:"无形态";
+if(res.hits.length>1){stratTxt+=" +"+(res.hits.length-1);}
+if(prevLow!==null&&close<prevLow){return {type:"不动",cls:"hv-no",strat:stratTxt,total:res.total,basis:"收盘 "+f2(close)+" 跌破昨低 "+f2(prevLow)+" · 不做 T、不接，等企稳"};}
+if(ma60!==null&&close<ma60&&ret20<0){return {type:"不动",cls:"hv-no",strat:stratTxt,total:res.total,basis:"收盘在 MA60（"+f2(ma60)+"）下方 · 近 20 日 "+f2(ret20*100)+"% · 不做 T，等企稳"};}
+if(!res.hits.length&&res.total<35){return {type:"不动",cls:"hv-no",strat:stratTxt,total:res.total,basis:"无形态命中 · 因子分 "+f2(res.total)+" 偏低 · 不做 T"};}
+if(hasTrend&&res.total>=50&&ma60!==null&&close>ma60){return {type:"波段T",cls:"hv-wave",strat:stratTxt,total:res.total,basis:firstHit.basis+" · 趋势没坏：冲高只卖一部分，回落分几天接"};}
+var b2;
+if(hitKeys.glue){b2="仅均线粘合 · 震荡结构 · 按当日价位当天卖、当天接";}
+else if(firstHit){b2=firstHit.basis;}
+else{b2="无形态命中 · 结构未破（未跌破昨低）· 按当日价位做 T";}
+return {type:"当天T",cls:"hv-day",strat:stratTxt,total:res.total,basis:b2};
+}
+function loadHoldingVerdicts(){
+if(!quoteDate||hvDate===quoteDate){return;}
+hvDate=quoteDate;
+var pending=HOLDINGS.length;
+function done(){
+pending--;
+if(pending===0){
+var w=0,d=0,n2=0,x=0;
+for(var k in HV){var v=HV[k];if(v.nodata){x++;}else if(v.type==="波段T"){w++;}else if(v.type==="当天T"){d++;}else{n2++;}}
+addLog('<span class="lt">'+nowHMS()+'</span> 持仓战法判定 · 波段T <span class="lg">'+w+'</span> · 当天T '+d+' · 不动 '+n2+(x?' · <span class="la">数据不足 '+x+'</span>':"")+' · 与 App 同口径（题材项手机端中性计分）');
+renderQuotes(lastTs);
+}
+}
+for(var vi=0;vi<HOLDINGS.length;vi++){
+(function(h){
+fetchJSON(klineUrl(h.code,200),15000).then(function(j){
+var ks=(j&&j.data&&j.data.klines)||[];
+var bars=[];
+for(var b=0;b<ks.length;b++){var p=ks[b].split(",");bars.push({d:p[0],o:parseFloat(p[1]),c:parseFloat(p[2]),h:parseFloat(p[3]),l:parseFloat(p[4]),v:parseFloat(p[5])});}
+if(bars.length>=65){
+var last=bars[bars.length-1];
+var st={code:h.code,name:h.name,pct:(Q[h.code]?Q[h.code].pct:0),turnover:last.v*100*last.c,rank:undefined};
+var res=analyze(st,bars);
+HV[h.code]=res?verdictOf(bars,res):{nodata:true};
+}else{HV[h.code]={nodata:true};}
+}).catch(function(){HV[h.code]={nodata:true};}).then(done);
+})(HOLDINGS[vi]);
+}
 }
 
 /* ============ WIRING ============ */
