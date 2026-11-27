@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="data:,">
+<title>实时盯盘指挥台（链接版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#050914; --bg2:#070c18; --card:#0b1120; --card2:#0e1628; --line:#1b2742; --line2:#27365c;
+--ink:#e9eef8; --ink2:#9aa7c2; --ink3:#5d6b8a;
+--green:#2ee6a8; --green2:#1fd18f;
+--amber:#f5b83d; --amberDim:#2e220c;
+--red:#ff4d6d; --red2:#ff6b81; --pink:#ff5c8a; --blue:#4d8dff; --teal:#2dd4bf; --purple:#a78bfa; --orange:#fb923c;
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding:14px 14px 28px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card-title{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink3);text-transform:uppercase;margin:0 0 12px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;border:1px solid var(--green);color:var(--green);background:rgba(46,230,168,.07);white-space:nowrap;line-height:1.6}
+.badge.idle{border-color:#33415e;color:var(--ink3);background:transparent}
+.badge.amber{border-color:var(--amber);color:var(--amber);background:rgba(245,184,61,.08)}
+.badge.red{border-color:var(--red);color:var(--red2);background:rgba(255,77,109,.08)}
+.bar{height:5px;border-radius:3px;background:#18223a;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+
+/* BANNER */
+.banner{display:flex;gap:20px;align-items:stretch;background:linear-gradient(180deg,#0f1930,#0a101f);border:1px solid var(--line2);border-radius:12px;padding:18px 20px}
+.term{width:88px;height:88px;flex:0 0 auto;border:1.5px solid var(--green);border-radius:12px;background:rgba(46,230,168,.06);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:32px;color:var(--green);box-shadow:0 0 0 1px rgba(46,230,168,.15),0 0 28px rgba(46,230,168,.14) inset,0 0 18px rgba(46,230,168,.12)}
+.b-main{flex:1 1 280px;min-width:0}
+.b-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.b-title h1{font-size:26px;font-weight:900;margin:0;letter-spacing:.02em;line-height:1.1}
+.tag{font-size:11px;font-weight:700;color:var(--green);border:1px solid var(--green);border-radius:4px;padding:2px 7px;background:rgba(46,230,168,.07)}
+.status{color:var(--ink2);font-size:13px;margin-top:7px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:0 0 auto}
+.dot.idle{background:var(--ink3);box-shadow:none}
+.dot.err{background:var(--red);box-shadow:0 0 8px var(--red)}
+.pill{display:inline-block;margin-top:9px;font-size:12px;font-weight:700;color:var(--amber);border:1px solid rgba(245,184,61,.6);border-radius:5px;background:var(--amberDim);padding:3px 9px}
+.b-note{color:var(--ink3);font-size:11.5px;margin-top:8px;letter-spacing:.02em}
+.b-big{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;padding:0 6px}
+.b-big .num{font-family:var(--mono);font-weight:800;font-size:56px;line-height:.95;color:#fff;letter-spacing:-.02em}
+.b-big .num.up{color:var(--red2)} .b-big .num.down{color:var(--green)}
+.b-big .s1{color:var(--ink2);font-size:12px;margin-top:6px}
+.b-big .s2{color:#fff;font-size:12.5px;font-weight:700;margin-top:2px}
+.b-big .s2 span{color:var(--ink3);font-weight:400}
+.b-stats{flex:0 0 150px;display:flex;flex-direction:column;justify-content:center;gap:10px;border-left:1px solid var(--line);padding-left:20px}
+.b-stats .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.b-stats .k{color:var(--ink2);font-size:12.5px}
+.b-stats .v{font-family:var(--mono);font-weight:800;font-size:20px;color:#fff}
+.b-stats .v.g{color:var(--green)} .b-stats .v.r{color:var(--red2)} .b-stats .v.dim{color:var(--ink3)}
+.b-stats .note-line{font-size:11px;color:var(--ink3);text-align:right}
+.btn{appearance:none;border:1px solid var(--green);background:rgba(46,230,168,.1);color:var(--green);font-family:var(--sans);font-size:12.5px;font-weight:700;border-radius:6px;padding:6px 14px;cursor:pointer;min-height:36px}
+.btn:active{background:rgba(46,230,168,.22)}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.ghost{border-color:var(--line2);background:transparent;color:var(--ink2)}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:328px 1fr;gap:12px;margin-top:12px;align-items:start}
+.col-l{display:flex;flex-direction:column;gap:12px}
+.col-r{display:flex;flex-direction:column;gap:12px;min-width:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* LEFT MODS */
+.mod-head{display:flex;align-items:center;gap:9px}
+.glyph{width:32px;height:32px;flex:0 0 auto;border-radius:7px;border:1.5px solid;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900}
+.g-blue{color:var(--blue);border-color:var(--blue);background:rgba(77,141,255,.1)}
+.g-pink{color:var(--pink);border-color:var(--pink);background:rgba(255,92,138,.1)}
+.g-amber{color:var(--amber);border-color:var(--amber);background:rgba(245,184,61,.1)}
+.g-green{color:var(--green);border-color:var(--green);background:rgba(46,230,168,.08)}
+.g-purple{color:var(--purple);border-color:var(--purple);background:rgba(167,139,250,.1)}
+.g-orange{color:var(--orange);border-color:var(--orange);background:rgba(251,146,60,.1)}
+.mod-head h3{margin:0;font-size:16.5px;font-weight:900;line-height:1.1}
+.mod-head .en{font-family:var(--mono);font-size:9.5px;color:var(--ink3);letter-spacing:.08em;font-weight:400;margin-left:2px}
+.mod-head .sp{flex:1}
+.mod-body{margin-top:10px;font-size:13px;color:var(--ink2)}
+.mod-body p{margin:2px 0}
+.mod-body .rule{font-weight:700}
+.c-blue{color:var(--blue)} .c-pink{color:var(--pink)} .c-amber{color:var(--amber)} .c-green{color:var(--green)} .c-purple{color:var(--purple)} .c-orange{color:var(--orange)} .c-red{color:var(--red2)}
+.mod-body .gray{color:var(--ink3);font-size:12.5px}
+.mod-foot{display:flex;align-items:center;gap:10px;margin-top:12px}
+.mod-foot .done{font-size:11.5px;color:var(--ink3);white-space:nowrap}
+.mod-foot .done b{font-family:var(--mono);color:var(--ink);font-size:13px}
+.mod-foot .bar{flex:1}
+.b-pink>i{background:var(--pink)} .b-amber>i{background:var(--amber)} .b-green>i{background:var(--green)} .b-purple>i{background:var(--purple)} .b-orange>i{background:var(--orange)} .b-teal>i{background:var(--teal)}
+.mod.active{border-color:rgba(245,184,61,.7);box-shadow:0 0 0 1px rgba(245,184,61,.22),0 0 20px rgba(245,184,61,.06);background:linear-gradient(180deg,#171a24,#100f18)}
+
+/* LIVE FLOW */
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.chip{border:1px solid var(--line);border-radius:7px;padding:7px 10px;background:rgba(255,255,255,.015)}
+.chip .ct{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;gap:6px}
+.chip .rdot{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 6px var(--pink);flex:0 0 auto}
+.chip .rdot.gn{background:var(--green);box-shadow:0 0 6px var(--green)}
+.chip .cs{font-size:11px;color:var(--pink);margin-top:1px;font-family:var(--mono)}
+.chip .cs.gn{color:var(--green)}
+.chip .cs b{color:var(--ink);font-weight:700}
+.flow{display:flex;align-items:flex-start;margin:14px 0 2px}
+.node{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;min-width:0}
+.node::before{content:"";position:absolute;top:25px;left:-50%;width:100%;border-top:2px dashed #2a3a5f}
+.node:first-child::before{display:none}
+.node .circ{width:50px;height:50px;border-radius:50%;border:2px solid var(--line2);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:var(--ink2);position:relative;z-index:1}
+.node.done .circ{border-color:var(--green);color:var(--green);background:rgba(46,230,168,.06)}
+.node.hot .circ{border-color:var(--amber);color:#0b0f1a;background:var(--amber);box-shadow:0 0 18px rgba(245,184,61,.45)}
+.node .hotlab{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 5px;background:#171204;white-space:nowrap;z-index:2}
+.node .hotlab.idle{color:var(--ink3);border-color:#33415e;background:var(--card)}
+.node .nn{margin-top:7px;font-size:12.5px;font-weight:700}
+.node .ns{font-size:11px;color:var(--ink3);font-family:var(--mono)}
+.node.done .nn{color:var(--green)} .node.hot .nn{color:var(--amber)}
+.node.n-blue .circ{border-color:var(--blue);color:var(--blue);background:rgba(77,141,255,.08)}
+.node.n-blue .nn{color:var(--blue)}
+.node.n-pink .circ{border-color:var(--pink);color:var(--pink);background:rgba(255,92,138,.08)}
+.node.n-pink .nn{color:var(--pink)}
+.node.idle-node .nn{color:var(--ink2)}
+.stat-boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+.sbox{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:rgba(255,255,255,.015)}
+.sbox .k{font-size:11px;color:var(--ink3)} .sbox .k.r{color:var(--red2)} .sbox .k.g{color:var(--green)} .sbox .k.a{color:var(--amber)}
+.sbox .v{font-family:var(--mono);font-weight:800;font-size:22px;color:#fff;line-height:1.15}
+.sbox .v small{font-size:11px;color:var(--ink3);font-weight:400}
+.sbox .v.dim{color:var(--ink3)}
+.sbox .s{font-size:11px;color:var(--ink3)}
+
+/* FACTOR */
+.f-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.f-head .stk{font-size:20px;font-weight:900}
+.f-rows{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.frow{display:grid;grid-template-columns:82px 1fr 118px;align-items:center;gap:9px}
+.frow .fk{font-size:12.5px;color:var(--ink2)}
+.frow .fv{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink)}
+.frow .fv small{display:block;color:var(--ink3);font-size:11px}
+.bar.fp{height:7px}.bar.fp>i{background:linear-gradient(90deg,#e8436f,var(--pink))}
+.f-total{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.f-total .tl{font-size:12.5px;color:var(--ink2)}
+.f-total .tv{font-family:var(--mono);font-weight:800;font-size:22px;color:var(--green)}
+.f-total .tv.dim{color:var(--ink3)}
+.f-total .tn{font-size:12px;color:var(--amber);font-weight:700;border:1px solid rgba(245,184,61,.5);border-radius:4px;padding:2px 7px;background:rgba(245,184,61,.07)}
+
+/* LOG */
+.log-title{font-family:var(--mono);font-size:12.5px;color:var(--green);margin:0 0 10px;display:flex;justify-content:space-between}
+.log-title .n{color:var(--ink3)}
+.log{font-family:var(--mono);font-size:12px;line-height:1.95;color:var(--ink2);overflow-wrap:anywhere}
+.log .lt{color:var(--ink3)} .log .lg{color:var(--green)} .log .lr{color:var(--red2)} .log .la{color:var(--amber)} .log .lb{color:var(--blue)}
+
+/* SCORE */
+.score-grid{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.sc-row{display:flex;justify-content:space-between;gap:16px;font-size:13px;padding:3px 0}
+.sc-row .k{color:var(--ink3)} .sc-row .v{font-family:var(--mono);font-weight:700}
+.sc-row .v.g{color:var(--green);font-size:16px}
+.sc-bar{margin:10px 0 8px}
+.sc-note{font-size:12px;color:var(--ink3)}
+.spark-cap{font-size:11px;color:var(--ink3);font-family:var(--mono);text-align:right;margin-bottom:4px}
+
+/* EVENT */
+.event{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-bottom:1px solid rgba(27,39,66,.8)}
+.event:last-child{border-bottom:none;padding-bottom:2px}
+.event .et{font-family:var(--mono);font-size:12.5px;color:var(--ink3);padding-top:2px;min-width:40px}
+.hit{flex:0 0 auto;margin-top:1px;font-size:11px;font-weight:700;padding:1px 8px;border-radius:4px;border:1px solid var(--pink);color:var(--pink);background:rgba(255,92,138,.07);white-space:nowrap}
+.hit.blue{border-color:var(--blue);color:var(--blue);background:rgba(77,141,255,.07)}
+.hit.green{border-color:var(--green);color:var(--green);background:rgba(46,230,168,.07)}
+.hit.purple{border-color:var(--purple);color:var(--purple);background:rgba(167,139,250,.08)}
+.event .em{flex:1;min-width:0}
+.event .em .t1{font-size:14.5px;font-weight:700}
+.event .em .t2{font-size:11.5px;color:var(--ink3);margin-top:1px}
+.event .ep{font-family:var(--mono);font-weight:800;font-size:15.5px;color:var(--red2);white-space:nowrap;padding-top:1px}
+.event .ep.down{color:var(--green)}
+.event .ep.score{color:var(--green)}
+.event .ep small{font-size:11px;font-weight:400;color:var(--ink3)}
+
+/* TOMORROW */
+.tomo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.tomo-item{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:rgba(255,255,255,.015)}
+.tomo-item .tk{font-size:12px;font-weight:700;color:var(--amber)}
+.tomo-item .tv2{font-size:12.5px;color:var(--ink2);margin-top:3px;line-height:1.5}
+
+/* HOLDINGS */
+.holdings{margin-top:12px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid rgba(27,39,66,.8);vertical-align:middle;font-size:13px}
+th{font-size:11px;color:var(--ink3);font-weight:500;letter-spacing:.06em;font-family:var(--mono)}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:none}
+tbody tr.trig-sell{background:rgba(255,77,109,.07)}
+tbody tr.trig-buy{background:rgba(46,230,168,.06)}
+.stk-name{font-weight:700;font-size:14px}
+.stk-code{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-left:5px}
+.price{font-weight:700}
+.chg-up{color:var(--red2);font-weight:800}
+.chg-down{color:var(--green);font-weight:800}
+.zt{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:linear-gradient(180deg,#e8435f,#c92a42);border-radius:3px;padding:0 5px;margin-right:6px;vertical-align:1px}
+.st{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;border:1px solid #33415e;color:var(--ink2);white-space:nowrap}
+.st.sell{border-color:var(--red);color:var(--red2);background:rgba(255,77,109,.09)}
+.st.buy{border-color:var(--green);color:var(--green);background:rgba(46,230,168,.09)}
+.st.nobuy{border-color:var(--purple);color:var(--purple);background:rgba(167,139,250,.09)}
+.st.near{border-color:var(--amber);color:var(--amber);background:rgba(245,184,61,.08)}
+.note{color:var(--ink2);font-size:12.5px}.note .dim{color:var(--ink3)}
+.err-box{border:1px dashed rgba(255,77,109,.6);border-radius:8px;padding:16px 14px;text-align:center;color:var(--red2);font-size:13.5px;line-height:1.7;background:rgba(255,77,109,.05)}
+.empty-state{border:1px dashed var(--line2);border-radius:8px;padding:16px 14px;text-align:center;color:var(--ink3);font-size:13px;line-height:1.7;background:rgba(255,255,255,.015)}
+.empty-state b{color:var(--ink2)}
+.pool-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;border-bottom:1px solid rgba(27,39,66,.8);padding:6px 0}
+.pool-row:last-child{border-bottom:none}
+.pool-row .pn{font-weight:700}
+.pool-row .pc{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-left:6px}
+.pool-row .pv{font-family:var(--mono);font-weight:700;text-align:right;white-space:nowrap}
+.progress-line{font-size:12.5px;color:var(--amber);font-family:var(--mono);margin-top:8px}
+
+footer{margin-top:16px;text-align:center;color:var(--ink3);font-size:12px;line-height:1.9}
+footer .warn{display:inline-block;color:#0f0c02;background:linear-gradient(180deg,#f7c95c,#e9a91f);border-radius:20px;padding:4px 16px;font-weight:900;font-size:12.5px;margin-bottom:6px;letter-spacing:.03em}
+footer .date{font-family:var(--mono);color:var(--ink3)}
+footer .scope{max-width:860px;margin:2px auto 0;font-size:11.5px;color:var(--ink3);line-height:1.7;text-align:center}
+
+/* TABS */
+.tabbar{position:sticky;top:0;z-index:60;display:flex;gap:8px;align-items:center;background:rgba(5,9,20,.94);padding:10px 2px;margin:-14px 0 12px;border-bottom:1px solid var(--line)}
+.tab-btn{appearance:none;border:1px solid var(--line2);background:var(--card);color:var(--ink2);font-family:var(--sans);font-size:14px;font-weight:700;padding:9px 18px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;line-height:1.2;min-height:40px}
+.tab-btn .tb-sub{font-family:var(--mono);font-size:9.5px;font-weight:400;color:var(--ink3);letter-spacing:.06em}
+.tab-btn[aria-selected="true"]{border-color:var(--green);color:#fff;background:rgba(46,230,168,.1);box-shadow:0 0 0 1px rgba(46,230,168,.25)}
+.tab-btn[aria-selected="true"] .tb-sub{color:var(--green)}
+.tab-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.tab-btn .tb-dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);flex:0 0 auto}
+.tab-btn[aria-selected="true"] .tb-dot{background:var(--green);box-shadow:0 0 7px var(--green)}
+[hidden]{display:none!important}
+
+@media(max-width:980px){
+.grid{grid-template-columns:1fr}
+.split{grid-template-columns:1fr}
+.b-stats{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:12px;width:100%}
+.banner{flex-wrap:wrap}
+.tomo-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+.tabbar{margin-top:-10px;flex-wrap:wrap}
+.tab-btn{flex:1 1 0;justify-content:center;padding:9px 8px;font-size:13.5px;white-space:nowrap}
+.wrap{padding:10px 9px 22px}
+.banner{padding:14px;gap:12px}
+.term{width:60px;height:60px;font-size:22px;border-radius:10px}
+.b-title h1{font-size:20px}
+.b-big .num{font-size:44px}
+.chips{grid-template-columns:repeat(2,1fr)}
+.stat-boxes{grid-template-columns:repeat(2,1fr)}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 4px}
+.node::before{display:none}
+.node .circ{width:44px;height:44px;font-size:15px}
+.frow{grid-template-columns:70px 1fr 96px}
+.score-grid{grid-template-columns:1fr}
+.tomo-grid{grid-template-columns:1fr}
+table,thead,tbody,tr,td{display:block;width:100%}
+thead{display:none}
+tbody tr{border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:9px;background:rgba(255,255,255,.015)}
+tbody tr.trig-sell{background:rgba(255,77,109,.08)}
+tbody tr.trig-buy{background:rgba(46,230,168,.07)}
+tbody td{border-bottom:none;padding:2px 0;text-align:left!important;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+tbody td::before{content:attr(data-k);font-size:11px;color:var(--ink3);font-family:var(--sans);flex:0 0 auto}
+tbody td.c-name,tbody td.c-note{display:block}
+tbody td.c-name::before,tbody td.c-note::before{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- TAB BAR -->
+<nav class="tabbar" role="tablist" aria-label="指挥台视图切换">
+<button class="tab-btn" id="tab-t" role="tab" aria-selected="true" aria-controls="panel-t" data-tab="t"><span class="tb-dot"></span>持仓做T<span class="tb-sub">HOLDINGS · T</span></button>
+<button class="tab-btn" id="tab-scan" role="tab" aria-selected="false" aria-controls="panel-scan" data-tab="scan" tabindex="-1"><span class="tb-dot"></span>战法扫描<span class="tb-sub">STRATEGY SCAN</span></button>
+</nav>
+
+<div id="panel-t" role="tabpanel" aria-labelledby="tab-t">
+
+<!-- BANNER -->
+<header class="banner">
+<div class="term" aria-hidden="true">&gt;_</div>
+<div class="b-main">
+<div class="b-title"><h1>AI 盯盘指挥台</h1><span class="tag">持仓做T · 实时</span></div>
+<div class="status"><span class="dot idle" id="qDot"></span><span id="qStatus">正在拉取行情…</span></div>
+<span class="pill" id="qPill">卖点 = 昨收 ×1.025 · 买点 = 昨低 ×1.005 · 破昨低不接</span>
+<div class="b-note">公开行情直连 · 每 30 秒自动刷新 · 没有依据，不出信号</div>
+<div style="margin-top:10px"><button class="btn ghost" id="btnRefresh" type="button">立即刷新</button></div>
+</div>
+<div class="b-big">
+<div class="num" id="bigDelta">—</div>
+<div class="s1">今日市值变化 · 万元 · 实时重算</div>
+<div class="s2">已知股数 11 只合计 <span>· 永鼎 / 立昂微股数未记录不计入</span></div>
+</div>
+<div class="b-stats">
+<div class="row"><span class="k">触发卖点</span><span class="v r" id="statSell">—</span></div>
+<div class="row"><span class="k">涨停</span><span class="v g" id="statZT">—</span></div>
+<div class="row"><span class="k">买点触发</span><span class="v" id="statBuy">—</span></div>
+<div class="note-line" id="statTime">数据时间 —</div>
+</div>
+</header>
+
+<div class="grid">
+<!-- LEFT -->
+<div class="col-l">
+
+<section class="card">
+<div class="mod-head"><span class="glyph g-blue">预</span><h3>做T规则 <span class="en">RULES</span></h3><span class="sp"></span><span class="badge">生效中</span></div>
+<div class="mod-body"><p>价位按昨收 / 昨低自动算</p><p class="rule c-blue">卖点 = 昨收 +2.5% · 买点 = 昨日低点附近</p><p class="gray">2026-11-26 复盘定版 · 跌破前低不接</p></div>
+<div class="mod-foot"><span class="done">覆盖 <b>13</b> 只</span><div class="bar"><i style="width:100%"></i></div></div>
+</section>
+
+<section class="card">
+<div class="mod-head"><span class="glyph g-pink">盯</span><h3>实时盯盘 <span class="en">LIVE FEED</span></h3><span class="sp"></span><span class="badge" id="modFeedBadge">连接中</span></div>
+<div class="mod-body"><p>腾讯公开行情 · 页面直连</p><p class="rule c-pink">每 30 秒刷新一轮</p><p class="gray" id="modFeedNote">等待首轮数据…</p></div>
+<div class="mod-foot"><span class="done">已刷新 <b id="modFeedCount">0</b> 轮</span><div class="bar b-pink"><i id="modFeedBar" style="width:0%"></i></div></div>
+</section>
+
+<section class="card" id="modSellCard">
+<div class="mod-head"><span class="glyph g-amber">卖</span><h3>冲高卖出 <span class="en">SELL HIGH</span></h3><span class="sp"></span><span class="badge amber">实时</span></div>
+<div class="mod-body"><p>现价冲过卖点 · 整行高亮</p><p class="rule c-amber" id="modSellRule">等待行情…</p><p class="gray">卖点 = 昨收 ×1.025</p></div>
+<div class="mod-foot"><span class="done">已触发 <b id="modSellCount">—</b></span><div class="bar b-amber"><i id="modSellBar" style="width:0%"></i></div></div>
+</section>
+
+<section class="card">
+<div class="mod-head"><span class="glyph g-green">接</span><h3>回落接回 <span class="en">BUY BACK</span></h3><span class="sp"></span><span class="badge">实时</span></div>
+<div class="mod-body"><p>回落到买点 · 未破昨低才接</p><p class="rule c-green" id="modBuyRule">等待行情…</p><p class="gray" id="modBuyNote">买点 = 昨低 ×1.005</p></div>
+<div class="mod-foot"><span class="done">已触发 <b id="modBuyCount">—</b></span><div class="bar b-green"><i id="modBuyBar" style="width:0%"></i></div></div>
+</section>
+
+<section class="card">
+<div class="mod-head"><span class="glyph g-purple">破</span><h3>破位不接 <span class="en">NO CHASE</span></h3><span class="sp"></span><span class="badge">实时</span></div>
+<div class="mod-body"><p>现价跌破昨日低点 · 绝不接飞刀</p><p class="rule c-purple" id="modBreakRule">等待行情…</p><p class="gray">破位票即使回到买点也不接</p></div>
+<div class="mod-foot"><span class="done">破位 <b id="modBreakCount">—</b></span><div class="bar b-purple"><i id="modBreakBar" style="width:0%"></i></div></div>
+</section>
+
+<section class="card">
+<div class="mod-head"><span class="glyph g-orange">盘</span><h3>收盘复盘 <span class="en">REVIEW</span></h3><span class="sp"></span><span class="badge idle">11-27 快照</span></div>
+<div class="mod-body"><p>对照最高最低 · 逐项打分</p><p class="rule c-orange">卖点 13/13 · 买点 1/13 · 方向 4/13</p><p class="gray">2026-11-27 收盘复盘 · 逻辑已修正</p></div>
+<div class="mod-foot"><span class="done">已处理 <b>13</b></span><div class="bar b-orange"><i style="width:100%"></i></div></div>
+</section>
+
+</div>
+
+<!-- RIGHT -->
+<div class="col-r">
+
+<!-- LIVE FLOW -->
+<section class="card">
+<p class="card-title"><span>LIVE FLOW · 预 → 盯 → 卖 → 接 → 破 → 盘</span><span id="flowState" style="color:var(--amber)">连接中</span></p>
+<div class="chips" id="flowChips">
+<div class="chip"><div class="ct"><span>—</span></div><div class="cs">等待行情</div></div>
+<div class="chip"><div class="ct"><span>—</span></div><div class="cs">等待行情</div></div>
+<div class="chip"><div class="ct"><span>—</span></div><div class="cs">等待行情</div></div>
+<div class="chip"><div class="ct"><span>—</span></div><div class="cs">等待行情</div></div>
+</div>
+<div class="flow">
+<div class="node done"><div class="circ">预</div><div class="nn">做T规则</div><div class="ns">覆盖 13</div></div>
+<div class="node done"><div class="circ">盯</div><div class="nn">实时盯盘</div><div class="ns" id="flowFeedNs">30 秒刷新</div></div>
+<div class="node" id="flowSellNode"><div class="circ">卖</div><div class="nn">冲高卖出</div><div class="ns" id="flowSellNs">信号 —</div></div>
+<div class="node" id="flowBuyNode"><div class="circ">接</div><div class="nn">回落接回</div><div class="ns" id="flowBuyNs">信号 —</div></div>
+<div class="node" id="flowBreakNode"><div class="circ">破</div><div class="nn">破位不接</div><div class="ns" id="flowBreakNs">信号 —</div></div>
+<div class="node done"><div class="circ">盘</div><div class="nn">收盘复盘</div><div class="ns">11-27 快照</div></div>
+</div>
+<div class="stat-boxes">
+<div class="sbox"><div class="k">标的池</div><div class="v">13 <small>只</small></div><div class="s">全部持仓</div></div>
+<div class="sbox"><div class="k a">触发卖点</div><div class="v" id="sbSell">—</div><div class="s">现价 ≥ 昨收×1.025</div></div>
+<div class="sbox"><div class="k g">触发买点</div><div class="v" id="sbBuy">—</div><div class="s">回落至昨低附近</div></div>
+<div class="sbox"><div class="k r">数据时间</div><div class="v" id="sbTime" style="font-size:17px">—</div><div class="s">行情接口返回时间戳</div></div>
+</div>
+</section>
+
+<div class="split">
+<!-- FACTOR: strongest holding live -->
+<section class="card">
+<p class="card-title"><span>当前标的 · 因子拆分</span><span id="factorState" style="color:var(--amber)">LIVE</span></p>
+<div id="factorBody">
+<div class="empty-state">等待行情 · 将按今日涨幅取持仓中最强一只拆分</div>
+</div>
+</section>
+
+<!-- LOG -->
+<section class="card">
+<p class="log-title"><span>$ tail -f run.log</span><span class="n" id="logCount">0 行</span></p>
+<div class="log" id="runLog">
+<div><span class="lt">--:--</span> 页面打开 · 正在连接公开行情…</div>
+</div>
+</section>
+</div>
+
+<!-- SCORE: 11-27 snapshot -->
+<section class="card">
+<p class="card-title"><span>今日战绩 · 2026-11-27 复盘快照</span><span>信号曲线 · 11-27</span></p>
+<div class="score-grid">
+<div>
+<div class="sc-row"><span class="k">开工 · 开盘预测卖点信号</span><span class="v">13 条</span></div>
+<div class="sc-row"><span class="k">收盘 · 卖点命中</span><span class="v g">13 / 13</span></div>
+<div class="bar b-green sc-bar"><i style="width:100%"></i></div>
+<div class="sc-note">买点命中 1/13 · 方向命中 4/13 · 当日核对 104 只次 · 此卡为 11-27 收盘快照，非实时</div>
+</div>
+<div>
+<div class="spark-cap">中国长城 · 11-27 分时</div>
+<svg width="168" height="40" viewBox="0 0 168 40" fill="none" aria-hidden="true">
+<polyline points="2,36 28,27.5 55,25.4 82,21.5 108,17.3 135,7.6 164,4" stroke="#2ee6a8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="164" cy="4" r="3" fill="#2ee6a8"/>
+<text x="2" y="12" fill="#5d6b8a" font-size="8" font-family="monospace">10.60</text>
+<text x="138" y="12" fill="#e9eef8" font-size="8" font-family="monospace">11.66</text>
+</svg>
+<div class="spark-cap" style="text-align:right">10.60 → 11.66 · 封涨停</div>
+</div>
+</div>
+</section>
+
+<!-- EVENT LOG: live triggers -->
+<section class="card">
+<p class="card-title"><span>EVENT LOG · 实时触发 · 每个信号都有依据</span><span id="eventCount">等待行情</span></p>
+<div id="eventLog">
+<div class="empty-state">行情到达后 · 按「标的 · 动作 · 依据 · 涨跌幅」逐条列出当前触发</div>
+</div>
+</section>
+
+</div>
+</div>
+
+<!-- TOMORROW: 11-27 snapshot -->
+<section class="card" style="margin-top:12px">
+<p class="card-title"><span>明日关注 · 下个交易日 11-30 周一</span><span style="color:var(--amber)">11-27 复盘快照</span></p>
+<div class="tomo-grid">
+<div class="tomo-item"><div class="tk">涨停 6 只 · 防一日游</div><div class="tv2">长城 / 利通 / 宏昌 / 软件 / 永鼎 / 立昂微，周一若高开低走先减不追。</div></div>
+<div class="tomo-item"><div class="tk">鼎龙 · 高开回落风险</div><div class="tv2">11-27 +18.87% 尾盘拉升，周一冲高先看量能，卖点按新昨收重算。</div></div>
+<div class="tomo-item"><div class="tk">迅游 · 看企稳确认</div><div class="tv2">11-27 探低 26.91 后收 29.29，周一站稳 29.15 上方才算企稳。</div></div>
+<div class="tomo-item"><div class="tk">周一开盘 · 价位自动重算</div><div class="tv2">本页打开即按最新昨收 / 昨低重算全部 13 只卖点 / 买点。</div></div>
+</div>
+</section>
+
+<!-- HOLDINGS LIVE -->
+<section class="card holdings">
+<p class="card-title"><span>持仓总览 · 13 只 · 实时</span><span id="holdState">等待行情…</span></p>
+<div id="holdErr"></div>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>股票</th><th class="num">现价</th><th class="num">涨跌幅</th><th class="num">昨收</th><th class="num">卖点</th><th class="num">距卖点</th><th class="num">买点</th><th>状态</th><th class="num">持股数</th></tr></thead>
+<tbody id="holdBody">
+<tr><td class="c-name" colspan="9" style="text-align:center;color:var(--ink3);padding:18px 0">正在拉取行情…</td></tr>
+</tbody>
+</table>
+</div>
+<p style="font-size:11.5px;color:var(--ink3);margin:10px 0 0" id="buyNote">买点取昨日最低价（东方财富日K）；若日K获取失败，买点改按昨收 ×0.97 估算并逐只标注「估算」。</p>
+</section>
+
+<footer>
+<span class="warn">真实行情输出 · 本人持仓 · 非投资建议</span>
+<div>行情由页面直接调取公开接口（腾讯行情 / 东方财富）· 打开即最新 · 每 30 秒自动刷新 · 非投资建议</div>
+<div>理财有风险，投资需谨慎</div>
+</footer>
+
+</div><!-- /panel-t -->
+
+<div id="panel-scan" role="tabpanel" aria-labelledby="tab-scan" hidden>
+
+<!-- SCAN BANNER -->
+<header class="banner">
+<div class="term" aria-hidden="true">&gt;_</div>
+<div class="b-main">
+<div class="b-title"><h1>AI 战法扫描台</h1><span class="tag">强势池 · 前端扫描</span></div>
+<div class="status"><span class="dot idle" id="scanDot"></span><span id="scanStatus">待扫描 · 打开页签自动跑一轮</span></div>
+<span class="pill">6 套战法 · 因子打分满分 100 · 总分 ≥60 出信号</span>
+<div class="b-note">强势池过筛 · K 线逐只前端计算 · 没有依据，不出信号</div>
+<div style="margin-top:10px"><button class="btn" id="btnScan" type="button">立即扫描</button></div>
+</div>
+<div class="b-big">
+<div class="num" id="scanBig">—</div>
+<div class="s1">本轮信号 · 条 · 实时扫描</div>
+<div class="s2">强势池前 200 <span>· 逐只核 K 线前 40 只</span></div>
+</div>
+<div class="b-stats">
+<div class="row"><span class="k">信号</span><span class="v" id="scanStatSig">—</span></div>
+<div class="row"><span class="k">共振</span><span class="v g" id="scanStatRes">—</span></div>
+<div class="row"><span class="k">剔除</span><span class="v r" id="scanStatOut">—</span></div>
+<div class="note-line" id="scanStatTime">最近扫描 —</div>
+</div>
+</header>
+
+<div class="grid">
+<!-- LEFT: STRATEGIES -->
+<div class="col-l" id="stratCol">
+
+<section class="card" data-strat="nwave">
+<div class="mod-head"><span class="glyph g-blue">N</span><h3>N字反转 <span class="en">N-WAVE</span></h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
+<div class="mod-body"><p>上涨 · 回调 · 再起</p><p class="rule c-blue">MA60向上 · N字结构完整</p><p class="gray">门槛：MA60 向下直接剔除</p></div>
+<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar"><i class="strat-bar" style="width:0%"></i></div></div>
+</section>
+
+<section class="card" data-strat="peak">
+<div class="mod-head"><span class="glyph g-pink">倍</span><h3>倍量过左峰</h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
+<div class="mod-body"><p>认左峰 · 看倍量 · 过峰</p><p class="rule c-pink">突破后≤10天 · 峰量比≥1</p><p class="gray">无量突破不留</p></div>
+<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-pink"><i class="strat-bar" style="width:0%"></i></div></div>
+</section>
+
+<section class="card" data-strat="glue">
+<div class="mod-head"><span class="glyph g-amber">粘</span><h3>均线粘合</h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
+<div class="mod-body"><p>多线收拢 · 等发散</p><p class="rule c-amber">M5&gt;M10&gt;M20&gt;M60</p><p class="gray">粘合越紧 · 爆发越强</p></div>
+<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-amber"><i class="strat-bar" style="width:0%"></i></div></div>
+</section>
+
+<section class="card" data-strat="box">
+<div class="mod-head"><span class="glyph g-green">箱</span><h3>箱体突破</h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
+<div class="mod-body"><p>画箱体 · 等放量出箱</p><p class="rule c-green">突破量比≥1 才留下</p><p class="gray">假突破剔除</p></div>
+<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-green"><i class="strat-bar" style="width:0%"></i></div></div>
+</section>
+
+<section class="card" data-strat="duck">
+<div class="mod-head"><span class="glyph g-purple">鸭</span><h3>老鸭头 <span class="en">DUCK HEAD</span></h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
+<div class="mod-body"><p>鸭头 · 鸭鼻孔 · 抬头</p><p class="rule c-purple">均线形态近似判定</p><p class="gray">形态不完整不留 · 近似口径见页脚</p></div>
+<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-purple"><i class="strat-bar" style="width:0%"></i></div></div>
+</section>
+
+<section class="card" data-strat="trend">
+<div class="mod-head"><span class="glyph g-orange">势</span><h3>强势趋势 <span class="en">TREND</span></h3><span class="sp"></span><span class="badge idle strat-badge">待命</span></div>
+<div class="mod-body"><p>多头排列 · 趋势扩散</p><p class="rule c-orange">MA 多头排列 · 趋势合格</p><p class="gray">逆势股剔除</p></div>
+<div class="mod-foot"><span class="done">已处理 <b class="strat-done">0</b></span><div class="bar b-orange"><i class="strat-bar" style="width:0%"></i></div></div>
+</section>
+
+</div>
+
+<!-- RIGHT -->
+<div class="col-r">
+
+<!-- LIVE FLOW -->
+<section class="card">
+<p class="card-title"><span>LIVE FLOW · N字 → 倍量 → 粘合 → 箱体 → 鸭头 → 趋势</span><span id="scanFlowState">待扫描</span></p>
+<div class="flow">
+<div class="node n-blue" data-node="nwave"><div class="circ">N</div><div class="nn">N字反转</div><div class="ns">信号 0</div></div>
+<div class="node n-pink" data-node="peak"><div class="circ">倍</div><div class="nn">倍量过左峰</div><div class="ns">信号 0</div></div>
+<div class="node idle-node" data-node="glue"><span class="hotlab idle">待命</span><div class="circ">粘</div><div class="nn">均线粘合</div><div class="ns">信号 0</div></div>
+<div class="node idle-node" data-node="box"><div class="circ">箱</div><div class="nn">箱体突破</div><div class="ns">信号 0</div></div>
+<div class="node idle-node" data-node="duck"><div class="circ">鸭</div><div class="nn">老鸭头</div><div class="ns">信号 0</div></div>
+<div class="node idle-node" data-node="trend"><div class="circ">势</div><div class="nn">强势趋势</div><div class="ns">信号 0</div></div>
+</div>
+<div class="progress-line" id="scanProgress"></div>
+<div class="stat-boxes">
+<div class="sbox"><div class="k">标的池</div><div class="v" id="sbPool">—</div><div class="s">强势池前列</div></div>
+<div class="sbox"><div class="k a">候选</div><div class="v" id="sbCand">—</div><div class="s">逐只核 K 线</div></div>
+<div class="sbox"><div class="k r">累计剔除</div><div class="v" id="sbOut">—</div><div class="s">不过门槛不留</div></div>
+<div class="sbox"><div class="k g">日志</div><div class="v" id="sbScanTime" style="font-size:17px">—</div><div class="s">每步都有记录</div></div>
+</div>
+</section>
+
+<div class="split">
+<!-- FACTOR MODEL -->
+<section class="card">
+<p class="card-title"><span>因子拆分 · 总分最高个股</span><span id="scanFactorState">待扫描</span></p>
+<div id="scanFactorBody">
+<div class="f-head"><span class="stk" style="font-size:16.5px">扫描后填入命中个股</span><span class="badge idle">待命</span></div>
+<div class="f-rows">
+<div class="frow"><span class="fk">资金</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 40</span></div>
+<div class="frow"><span class="fk">日周月</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 25</span></div>
+<div class="frow"><span class="fk">题材</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 20</span></div>
+<div class="frow"><span class="fk">形态</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 10</span></div>
+<div class="frow"><span class="fk">均线</span><div class="bar fp"><i style="width:0%"></i></div><span class="fv">— / 5</span></div>
+</div>
+<div class="f-total"><span class="tl">总分</span><span class="tv dim">—</span><span class="tn">满分 100 · 按依据打分</span></div>
+</div>
+</section>
+
+<!-- SCAN LOG -->
+<section class="card">
+<p class="log-title"><span>$ tail -f scan.log</span><span class="n" id="scanLogCount">待扫描</span></p>
+<div class="log" id="scanLog">
+<div><span class="la">待扫描</span> · 打开本页签或点「立即扫描」启动</div>
+<div><span class="lt">步骤 1</span> · 拉当日强势池（东方财富涨幅榜前 200）</div>
+<div><span class="lt">步骤 2</span> · 前 40 只逐只拉日 K（70 根）算均线</div>
+<div><span class="lt">步骤 3</span> · 6 套战法逐项匹配</div>
+<div><span class="lt">步骤 4</span> · 因子打分 · 总分 ≥60 出信号</div>
+</div>
+</section>
+</div>
+
+<div class="split">
+<!-- STRONG POOL -->
+<section class="card">
+<p class="card-title"><span>强势池 · 涨幅前 10</span><span id="poolState">待拉取</span></p>
+<div id="poolBody">
+<div class="empty-state">扫描时同步拉取东方财富涨幅榜</div>
+</div>
+</section>
+
+<!-- EVENT LOG -->
+<section class="card">
+<p class="card-title"><span>EVENT LOG · 每个信号都有依据</span><span id="scanEventCount">0 条信号</span></p>
+<div id="scanEvents">
+<div class="empty-state"><b>暂无信号</b> · 扫描后按「标的 · 战法 · 依据 · 总分」逐条列出</div>
+</div>
+</section>
+</div>
+
+</div>
+</div>
+
+<footer>
+<span class="warn">真实扫描输出 · 强势池范围 · 非投资建议</span>
+<div class="scope">扫描范围为当日强势股池（涨幅榜前 200，逐只核 K 线前 40 只），非全市场逐只扫描；评分为参考级，基于公开行情与 K 线形态前端计算：资金按量比与成交额、日周月按均线多头程度、题材按涨幅榜热度近似、老鸭头按均线形态近似判定，算不出的分项记 0。本人持仓仍按不换票、只做T执行，本页信号仅供参考观察。</div>
+<div>行情由页面直接调取公开接口（东方财富）· 打开即扫描 · 非投资建议 · 理财有风险，投资需谨慎</div>
+</footer>
+
+</div><!-- /panel-scan -->
+
+</div>
+<script>
+(function(){
+var tabs=[].slice.call(document.querySelectorAll('.tab-btn'));
+var panels={t:document.getElementById('panel-t'),scan:document.getElementById('panel-scan')};
+var scanStarted=false;
+function select(tab,focus){
+tabs.forEach(function(t){
+var on=t===tab;
+t.setAttribute('aria-selected',on?'true':'false');
+t.tabIndex=on?0:-1;
+var p=panels[t.getAttribute('data-tab')];
+if(p){p.hidden=!on;}
+});
+if(focus){tab.focus();}
+window.scrollTo(0,0);
+if(tab.getAttribute('data-tab')==='scan'&&!scanStarted){scanStarted=true;if(window.__startScan){window.__startScan();}}
+}
+tabs.forEach(function(tab,i){
+tab.addEventListener('click',function(){select(tab,false);});
+tab.addEventListener('keydown',function(e){
+var j=null;
+if(e.key==='ArrowRight'){j=(i+1)%tabs.length;}
+else if(e.key==='ArrowLeft'){j=(i-1+tabs.length)%tabs.length;}
+else if(e.key==='Home'){j=0;}
+else if(e.key==='End'){j=tabs.length-1;}
+if(j!==null){e.preventDefault();select(tabs[j],true);}
+});
+});
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function pad(n){return (n<10?"0":"")+n;}
+function f2(n){return (Math.round(n*100)/100).toFixed(2);}
+function sign(n,d){var v=f2(Math.abs(n));return (n>0?"+":(n<0?"-":""))+ (d!==undefined?f2(Math.abs(n)):v);}
+function nowHM(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes());}
+function nowHMS(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());}
+/* Asia/Shanghai parts for session math */
+function shParts(){
+try{
+var fmt=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
+var parts=fmt.formatToParts(new Date());var o={};
+for(var i=0;i<parts.length;i++){o[parts[i].type]=parts[i].value;}
+var wd={"Sun":0,"Mon":1,"Tue":2,"Wed":3,"Thu":4,"Fri":5,"Sat":6}[o.weekday];
+return {ymd:o.year+o.month+o.day,wd:wd,mins:parseInt(o.hour,10)*60+parseInt(o.minute,10)};
+}catch(e){
+var d=new Date();return {ymd:""+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate()),wd:d.getDay(),mins:d.getHours()*60+d.getMinutes()};
+}
+}
+function fetchJSON(url,timeoutMs){
+return new Promise(function(resolve,reject){
+var xhr=new XMLHttpRequest();
+var done=false;
+var timer=setTimeout(function(){if(!done){done=true;try{xhr.abort();}catch(e){}reject(new Error("timeout"));}},timeoutMs||15000);
+xhr.open("GET",url,true);
+xhr.onreadystatechange=function(){
+if(xhr.readyState===4&&!done){done=true;clearTimeout(timer);
+if(xhr.status>=200&&xhr.status<300){try{resolve(JSON.parse(xhr.responseText));}catch(e){reject(e);}}
+else{reject(new Error("http "+xhr.status));}}};
+xhr.onerror=function(){if(!done){done=true;clearTimeout(timer);reject(new Error("network"));}};
+xhr.send(null);
+});
+}
+
+/* ============ HOLDINGS ============ */
+var HOLDINGS=[
+{code:"000066",name:"中国长城",shares:46000},
+{code:"002050",name:"三花智控",shares:10000},
+{code:"300054",name:"鼎龙股份",shares:4500},
+{code:"300467",name:"迅游科技",shares:7000},
+{code:"301458",name:"钧崴电子",shares:6000},
+{code:"603629",name:"利通电子",shares:2500},
+{code:"603002",name:"宏昌电子",shares:11000},
+{code:"600536",name:"中国软件",shares:4300},
+{code:"600703",name:"三安光电",shares:11600},
+{code:"000967",name:"盈峰环境",shares:7300},
+{code:"300057",name:"万顺新材",shares:5100},
+{code:"600105",name:"永鼎股份",shares:null},
+{code:"605358",name:"立昂微",shares:null}
+];
+function prefix(code){return (code.charAt(0)==="6"?"sh":"sz");}
+function secid(code){return (code.charAt(0)==="6"?"1.":"0.")+code;}
+var Q={}; /* code -> quote */
+var PL={}; /* code -> {low:Number|null, est:Boolean, tried:Boolean} */
+var quoteDate="", refreshRounds=0, failStreak=0, prevLowDate="";
+var logLines=[];
+function addLog(html){
+logLines.unshift(html);
+if(logLines.length>10){logLines.pop();}
+var el=$("runLog");var s="";
+for(var i=0;i<logLines.length;i++){s+="<div>"+logLines[i]+"</div>";}
+el.innerHTML=s;
+$("logCount").textContent=logLines.length+" 行";
+}
+function loadQuotes(){
+var codes=[];
+for(var i=0;i<HOLDINGS.length;i++){codes.push(prefix(HOLDINGS[i].code)+HOLDINGS[i].code);}
+var url="https://qt.gtimg.cn/q="+codes.join(",")+"&_t="+new Date().getTime();
+var sc=document.createElement("script");
+sc.charset="gbk";
+var settled=false;
+var timer=setTimeout(function(){if(!settled){settled=true;cleanup();onQuoteFail();}},12000);
+function cleanup(){if(sc.parentNode){sc.parentNode.removeChild(sc);}}
+sc.onload=function(){if(settled){return;}settled=true;clearTimeout(timer);cleanup();onQuotes(sc);};
+sc.onerror=function(){if(settled){return;}settled=true;clearTimeout(timer);cleanup();onQuoteFail();};
+sc.src=url;
+document.body.appendChild(sc);
+}
+function onQuoteFail(){
+failStreak++;
+$("qDot").className="dot err";
+$("qStatus").textContent="行情获取失败 · 请检查网络 · "+nowHMS()+" 第 "+failStreak+" 次重试失败";
+$("modFeedBadge").textContent="获取失败";$("modFeedBadge").className="badge red";
+$("holdState").textContent="行情获取失败";
+$("holdErr").innerHTML='<div class="err-box">行情获取失败 · 请检查网络<br><span style="color:var(--ink3);font-size:12px">页面每 30 秒自动重试 · 也可点上方「立即刷新」</span></div>';
+$("flowState").textContent="获取失败";$("flowState").style.color="var(--red2)";
+if(failStreak===1){addLog('<span class="lt">'+nowHMS()+'</span> <span class="lr">行情获取失败</span> · 请检查网络 · 自动重试中');}
+}
+function onQuotes(){
+var got=0, firstTs="";
+for(var i=0;i<HOLDINGS.length;i++){
+var h=HOLDINGS[i];
+var raw=window["v_"+prefix(h.code)+h.code];
+if(typeof raw!=="string"||!raw){continue;}
+var f=raw.split("~");
+if(f.length<35){continue;}
+var price=parseFloat(f[3]), prevClose=parseFloat(f[4]);
+if(!(price>0)||!(prevClose>0)){continue;}
+Q[h.code]={name:f[1]||"",price:price,prevClose:prevClose,open:parseFloat(f[5]),high:parseFloat(f[33]),low:parseFloat(f[34]),chg:parseFloat(f[31]),pct:parseFloat(f[32]),ts:f[30]||"",mismatch:((f[1]||"")!==h.name)};
+got++;
+if(!firstTs){firstTs=f[30]||"";}
+}
+if(got===0){onQuoteFail();return;}
+failStreak=0;
+refreshRounds++;
+$("holdErr").innerHTML="";
+if(firstTs.length>=8){quoteDate=firstTs.substring(0,4)+"-"+firstTs.substring(4,6)+"-"+firstTs.substring(6,8);}
+renderQuotes(firstTs);
+if(quoteDate&&prevLowDate!==quoteDate){prevLowDate=quoteDate;loadPrevLows(quoteDate);}
+}
+function loadPrevLows(qdate){
+var pending=HOLDINGS.length, okCount=0;
+function one(h){
+var url="https://push2his.eastmoney.com/api/qt/stock/kline/get?secid="+secid(h.code)+"&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57&klt=101&fqt=0&beg=0&end=20500101&lmt=4&ut=fa5fd1943c7b386f172d6893dbfba10b";
+fetchJSON(url,12000).then(function(j){
+var low=null;
+try{
+var ks=(j&&j.data&&j.data.klines)||[];
+for(var i=ks.length-1;i>=0;i--){
+var p=ks[i].split(",");
+if(p[0]<qdate){low=parseFloat(p[4]);break;}
+}
+}catch(e){low=null;}
+if(low&&low>0){PL[h.code]={low:low,est:false,tried:true};okCount++;}
+else{PL[h.code]={low:null,est:true,tried:true};}
+}).catch(function(){PL[h.code]={low:null,est:true,tried:true};})
+.then(function(){pending--;if(pending===0){
+addLog('<span class="lt">'+nowHMS()+'</span> 昨低补齐 <span class="lg">'+okCount+'/13</span>'+(okCount<13?' · 其余买点按昨收×0.97 <span class="la">估算</span>':'（东方财富日K）'));
+renderQuotes(lastTs);
+}});
+}
+for(var i=0;i<HOLDINGS.length;i++){one(HOLDINGS[i]);}
+}
+var lastTs="";
+function isLimitUp(h,pct){
+var th=(h.code.charAt(0)==="3")?19.8:9.9;
+return pct>=th;
+}
+function renderQuotes(ts){
+lastTs=ts||lastTs;
+var rows="", sellN=0, buyN=0, breakN=0, ztN=0, delta=0, deltaKnown=0;
+var events=[], chips=[];
+var qd = quoteDate;
+var timeStr = lastTs.length>=14 ? (lastTs.substring(8,10)+":"+lastTs.substring(10,12)+":"+lastTs.substring(12,14)) : "—";
+var timeHM = lastTs.length>=12 ? (lastTs.substring(8,10)+":"+lastTs.substring(10,12)) : nowHM();
+for(var i=0;i<HOLDINGS.length;i++){
+var h=HOLDINGS[i], q=Q[h.code];
+if(!q){rows+='<tr><td class="c-name"><span class="stk-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span></td><td colspan="8" style="color:var(--ink3)">无数据</td></tr>';continue;}
+var sell=q.prevClose*1.025;
+var pl=PL[h.code];
+var buy=null, buyEst=false;
+if(pl&&pl.low){buy=pl.low*1.005;}
+else if(pl&&pl.tried){buy=q.prevClose*0.97;buyEst=true;}
+var broken=(pl&&pl.low)?(q.price<pl.low):false;
+var sellTrig=q.price>=sell;
+var buyTrig=(buy!==null&&!broken&&q.price<=buy);
+var zt=isLimitUp(h,q.pct);
+if(sellTrig){sellN++;}
+if(buyTrig){buyN++;}
+if(broken){breakN++;}
+if(zt){ztN++;}
+if(h.shares){delta+=h.shares*(q.price-q.prevClose);deltaKnown++;}
+var distSell=(sell-q.price)/q.price*100;
+var status, stCls;
+if(q.mismatch){status="名称异常";stCls="sell";}
+else if(sellTrig){status="已过卖点";stCls="sell";}
+else if(broken){status="破位 · 不接";stCls="nobuy";}
+else if(buyTrig){status="触及买点";stCls="buy";}
+else if(distSell<=1.5){status="临近卖点";stCls="near";}
+else{status="区间内";stCls="";}
+var rowCls=sellTrig?"trig-sell":(buyTrig?"trig-buy":"");
+rows+='<tr class="'+rowCls+'">'
++'<td class="c-name"><span class="stk-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span>'+(q.mismatch?'<div style="color:var(--red2);font-size:11px">接口名称：'+q.name+' · 与清单不符</div>':"")+'</td>'
++'<td class="num price" data-k="现价">'+f2(q.price)+'</td>'
++'<td class="num '+(q.pct>=0?"chg-up":"chg-down")+'" data-k="涨跌幅">'+(zt?'<span class="zt">涨停</span>':"")+(q.pct>=0?"+":"")+f2(q.pct)+'%</td>'
++'<td class="num" data-k="昨收">'+f2(q.prevClose)+'</td>'
++'<td class="num" data-k="卖点">'+f2(sell)+'</td>'
++'<td class="num" data-k="距卖点">'+(sellTrig?('<span style="color:var(--red2);font-weight:700">已过 +'+f2((q.price-sell)/sell*100)+'%</span>'):("还差 "+f2(distSell)+"%"))+'</td>'
++'<td class="num" data-k="买点">'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber);font-size:10.5px">估算</span>':"")):"计算中")+'</td>'
++'<td data-k="状态"><span class="st '+stCls+'">'+status+'</span></td>'
++'<td class="num" data-k="持股数">'+(h.shares?h.shares.toLocaleString("en-US"):'<span style="color:var(--ink3)">未记录</span>')+'</td>'
++'</tr>';
+chips.push({name:h.name,pct:q.pct,zt:zt,price:q.price});
+if(sellTrig){events.push({t:timeHM,cls:"",label:"命中",title:h.name+" · 冲高卖出",basis:"依据 · 现价 "+f2(q.price)+" 过卖点 "+f2(sell)+"（昨收 "+f2(q.prevClose)+" ×1.025）",pct:q.pct});}
+if(broken){events.push({t:timeHM,cls:"purple",label:"不接",title:h.name+" · 破位不接",basis:"依据 · 现价 "+f2(q.price)+" 跌破昨低 "+f2(pl.low)+" · 按规则不接",pct:q.pct});}
+else if(buyTrig){events.push({t:timeHM,cls:"green",label:"接回",title:h.name+" · 回落接回",basis:"依据 · 现价 "+f2(q.price)+" 触买点 "+f2(buy)+(buyEst?"（昨收×0.97 估算）":"（昨低 "+f2(pl.low)+" ×1.005）")+" · 未破昨低",pct:q.pct});}
+}
+/* banner */
+var dWan=delta/10000;
+var bigEl=$("bigDelta");
+bigEl.textContent=(dWan>0?"+":(dWan<0?"-":""))+f2(Math.abs(dWan));
+bigEl.className="num "+(dWan>0?"up":(dWan<0?"down":""));
+$("statSell").textContent=sellN+" 只";
+$("statZT").textContent=ztN+" 只";
+$("statBuy").textContent=buyN+" 只";
+$("statTime").textContent="数据时间 "+(qd?qd+" ":"")+timeStr;
+var sp=shParts();
+var qdNum=qd?qd.replace(/-/g,""):"";
+var inSession=(sp.wd>=1&&sp.wd<=5)&&((sp.mins>=570&&sp.mins<=690)||(sp.mins>=780&&sp.mins<=900));
+var lunch=(sp.wd>=1&&sp.wd<=5)&&(sp.mins>690&&sp.mins<780);
+var liveNow=inSession&&qdNum===sp.ymd;
+var statusTxt, dotCls;
+if(liveNow){statusTxt="运行中 · 实时行情 · 数据时间 "+timeStr;dotCls="dot";}
+else if(lunch&&qdNum===sp.ymd){statusTxt="午间休市 · 数据为今日最新 · "+timeStr;dotCls="dot idle";}
+else{statusTxt="已收盘 · 数据为 "+(qd||"最近交易日")+" 收盘";dotCls="dot idle";}
+$("qDot").className=dotCls;
+$("qStatus").textContent=statusTxt;
+$("qPill").textContent="触发 · 卖点 "+sellN+" · 买点 "+buyN+" · 破位 "+breakN+" · 涨停 "+ztN;
+$("holdState").textContent=(liveNow?"实时 · ":"")+ "数据时间 "+(qd||"")+" "+timeStr+" · 腾讯行情";
+$("flowState").textContent=liveNow?"LIVE":"已收盘";$("flowState").style.color=liveNow?"var(--green)":"var(--ink3)";
+$("flowFeedNs").textContent="已刷新 "+refreshRounds+" 轮";
+$("sbSell").innerHTML=sellN+' <small>只</small>';
+$("sbBuy").innerHTML=buyN+' <small>只</small>';
+$("sbTime").textContent=timeStr;
+/* left mods */
+$("modFeedBadge").textContent=liveNow?"实时":"已收盘";$("modFeedBadge").className="badge"+(liveNow?"":" idle");
+$("modFeedNote").textContent="最近刷新 "+nowHMS()+" · 数据时间 "+timeStr;
+$("modFeedCount").textContent=refreshRounds;
+$("modFeedBar").style.width=Math.min(100,refreshRounds*10)+"%";
+$("modSellCount").textContent=sellN+" / 13";
+$("modSellBar").style.width=(sellN/13*100)+"%";
+$("modSellRule").textContent=sellN>0?("今日 "+sellN+" 只已冲过卖点"):"暂无触发 · 盯紧临近卖点的";
+$("modSellCard").className="card"+(sellN>0?" active":"");
+$("flowSellNode").className="node"+(sellN>0?" hot":" done");
+$("flowSellNs").textContent="信号 "+sellN;
+$("modBuyCount").textContent=buyN+" / 13";
+$("modBuyBar").style.width=(buyN/13*100)+"%";
+$("modBuyRule").textContent=buyN>0?("今日 "+buyN+" 只触及买点"):"暂无触发 · 回落到位才接";
+$("modBuyNote").textContent="买点 = 昨低 ×1.005"+(anyEst()?" · 部分为估算（已逐只标注）":"");
+$("flowBuyNode").className="node"+(buyN>0?" done":"");
+$("flowBuyNs").textContent="信号 "+buyN;
+$("modBreakCount").textContent=breakN+" / 13";
+$("modBreakBar").style.width=(breakN/13*100)+"%";
+$("modBreakRule").textContent=breakN>0?("今日 "+breakN+" 只破昨低 · 不接"):"今日无破位";
+$("flowBreakNode").className="node"+(breakN>0?" done":"");
+$("flowBreakNs").textContent="信号 "+breakN;
+/* chips: top4 by pct */
+chips.sort(function(a,b){return b.pct-a.pct;});
+var chipHtml="";
+for(var c=0;c<Math.min(4,chips.length);c++){
+var cp=chips[c];
+chipHtml+='<div class="chip"><div class="ct"><span>'+cp.name+'</span><span class="rdot'+(cp.pct<0?" gn":"")+'"></span></div><div class="cs'+(cp.pct<0?" gn":"")+'">'+(cp.zt?"封涨停":"今日涨幅")+' · <b>'+(cp.pct>=0?"+":"")+f2(cp.pct)+'</b></div></div>';
+}
+$("flowChips").innerHTML=chipHtml;
+/* events */
+if(events.length){
+var eh="";
+for(var e=0;e<events.length;e++){
+var ev=events[e];
+eh+='<div class="event"><span class="et">'+ev.t+'</span><span class="hit '+ev.cls+'">'+ev.label+'</span><div class="em"><div class="t1">'+ev.title+'</div><div class="t2">'+ev.basis+'</div></div><span class="ep'+(ev.pct<0?" down":"")+'">'+(ev.pct>=0?"+":"")+f2(ev.pct)+'%</span></div>';
+}
+$("eventLog").innerHTML=eh;
+$("eventCount").textContent=events.length+" 条触发 · "+timeHM+" 更新";
+}else{
+$("eventLog").innerHTML='<div class="empty-state">当前无触发 · 13 只均在卖点 / 买点区间内 · 数据时间 '+timeStr+'</div>';
+$("eventCount").textContent="0 条触发 · "+timeHM+" 更新";
+}
+/* holdings table */
+$("holdBody").innerHTML=rows;
+/* factor: strongest holding */
+renderFactor(chips.length?chips[0].name:null);
+if(refreshRounds===1){addLog('<span class="lt">'+nowHMS()+'</span> <span class="lg">行情已连接</span> · 13 只 · 数据时间 '+timeStr);}
+else{addLog('<span class="lt">'+nowHMS()+'</span> 刷新 · 卖点触发 <span class="lr">'+sellN+'</span> · 买点 '+buyN+' · 破位 '+breakN);}
+}
+function anyEst(){for(var k in PL){if(PL[k]&&PL[k].est){return true;}}return false;}
+function renderFactor(name){
+if(!name){return;}
+var h=null,q=null;
+for(var i=0;i<HOLDINGS.length;i++){if(HOLDINGS[i].name===name){h=HOLDINGS[i];q=Q[h.code];break;}}
+if(!q){return;}
+var sell=q.prevClose*1.025;
+var amp=(q.high-q.low)/q.prevClose*100;
+var pos=(q.high>q.low)?((q.price-q.low)/(q.high-q.low)):1;
+var posScore=pos*20;
+var dev=(q.price/sell-1)*100;
+var pl=PL[h.code];
+var buy=(pl&&pl.low)?pl.low*1.005:((pl&&pl.tried)?q.prevClose*0.97:null);
+var distBuy=(buy!==null)?((q.price/buy-1)*100):null;
+function row(k,w,v,small){return '<div class="frow"><span class="fk">'+k+'</span><div class="bar fp"><i style="width:'+Math.max(0,Math.min(100,w))+'%"></i></div><span class="fv">'+v+(small?('<small>'+small+'</small>'):"")+'</span></div>';}
+var html='<div class="f-head"><span class="stk">'+h.name+'</span><span class="badge amber">今日最强 · 按涨幅</span></div><div class="f-rows">'
++row("涨幅",q.pct/20*100,f2(Math.max(0,Math.min(20,q.pct)))+" / 20","实际 "+(q.pct>=0?"+":"")+f2(q.pct)+"%")
++row("日内振幅",amp/20*100,f2(Math.min(20,amp))+" / 20","高 "+f2(q.high)+" · 低 "+f2(q.low))
++row("现价位置",posScore/20*100,f2(posScore)+" / 20","日内区间位置 "+f2(pos*100)+"%")
++row("卖点偏差",Math.abs(dev)/20*100,(dev>=0?"+":"-")+f2(Math.abs(dev))+" %","卖点 "+f2(sell))
++(distBuy!==null?row("距买点",Math.abs(distBuy)/20*100,(distBuy>=0?"+":"-")+f2(Math.abs(distBuy))+" %","买点 "+f2(buy)+((pl&&pl.est)?" · 估算":"")):row("距买点",0,"计算中",""))
++'</div><div class="f-total"><span class="tl">现价</span><span class="tv">'+f2(q.price)+'</span><span class="tn">'+h.code+' · 昨收 '+f2(q.prevClose)+'</span></div>';
+$("factorBody").innerHTML=html;
+$("factorState").textContent="LIVE";$("factorState").style.color="var(--green)";
+}
+
+/* ============ SCAN ============ */
+var STRATS=[
+{key:"nwave",name:"N字反转",cls:"blue"},
+{key:"peak",name:"倍量过左峰",cls:""},
+{key:"glue",name:"均线粘合",cls:"green"},
+{key:"box",name:"箱体突破",cls:"green"},
+{key:"duck",name:"老鸭头",cls:"purple"},
+{key:"trend",name:"强势趋势",cls:""}
+];
+var scanning=false, scanDone=false;
+function scanLog(html){
+var el=$("scanLog");
+var div=document.createElement("div");div.innerHTML=html;
+el.appendChild(div);
+while(el.children.length>12){el.removeChild(el.firstChild);}
+$("scanLogCount").textContent=el.children.length+" 行";
+}
+function setScanProgress(t){$("scanProgress").textContent=t||"";}
+function clistUrl(host){
+return "https://"+host+"/api/qt/clist/get?pn=1&pz=200&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields=f2,f3,f6,f10,f12,f14&ut=bd1d9ddb04089700cf9c27f6f7426281";
+}
+function klineUrl(code,lmt){
+return "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid="+secid(code)+"&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=1&beg=0&end=20500101&lmt="+lmt+"&ut=fa5fd1943c7b386f172d6893dbfba10b";
+}
+function maAt(closes,p,idx){
+if(idx<p-1){return null;}
+var s=0;for(var i=idx-p+1;i<=idx;i++){s+=closes[i];}
+return s/p;
+}
+function avgVol(vols,a,b){if(a<0){a=0;}var s=0,n=0;for(var i=a;i<=b;i++){s+=vols[i];n++;}return n?s/n:0;}
+function analyze(stock,bars){
+var n=bars.length,i=n-1;
+var closes=[],vols=[];
+for(var k=0;k<n;k++){closes.push(bars[k].c);vols.push(bars[k].v);}
+var ma5=maAt(closes,5,i),ma10=maAt(closes,10,i),ma20=maAt(closes,20,i),ma60=maAt(closes,60,i);
+var ma60p=maAt(closes,60,i-5),ma5p3=maAt(closes,5,i-3);
+if(ma5===null||ma10===null||ma20===null){return null;}
+var vr=avgVol(vols,i-5,i-1)>0?(vols[i]/avgVol(vols,i-5,i-1)):0;
+var bull=(ma60!==null&&ma5>ma10&&ma10>ma20&&ma20>ma60);
+var hits=[];
+/* N字反转 */
+if(ma60!==null&&ma60p!==null&&ma60>ma60p){
+var hiI=-1,hiV=-1;
+for(var a=Math.max(0,i-20);a<=i-5;a++){if(closes[a]>hiV){hiV=closes[a];hiI=a;}}
+if(hiI>0){
+var baseV=1e18;for(var b=Math.max(0,hiI-12);b<=hiI;b++){if(closes[b]<baseV){baseV=closes[b];}}
+var loV=1e18;for(var c=hiI;c<=i;c++){if(closes[c]<loV){loV=closes[c];}}
+var rise=hiV/baseV-1,pull=loV/hiV-1;
+if(rise>=0.08&&pull<=-0.03&&pull>=-0.18&&closes[i]>=hiV*0.97&&closes[i]>closes[i-1]&&closes[i]>loV){
+hits.push({key:"nwave",basis:"MA60 上行 · 前高 "+f2(hiV)+" 回调 "+f2(pull*100)+"% 后再起 · 收盘 "+f2(closes[i])+" 逼近前高"});
+}
+}
+}
+/* 倍量过左峰 */
+if(i>=40){
+var lp=-1;for(var d=i-60;d<=i-11;d++){if(bars[d].h>lp){lp=bars[d].h;}}
+var found=-1,fvr=0;
+for(var e=i-9;e<=i;e++){
+var av=avgVol(vols,e-5,e-1);
+if(av>0&&closes[e]>lp&&vols[e]/av>=1){found=e;fvr=vols[e]/av;break;}
+}
+if(found>=0&&closes[i]>=lp*0.98){
+hits.push({key:"peak",basis:"突破左峰 "+f2(lp)+" · 峰量比 "+f2(fvr)+" · 突破后 "+(i-found)+" 天 · 收盘守在左峰上方"});
+}
+}
+/* 均线粘合 */
+if(ma60!==null){
+var mx=Math.max(ma5,ma10,ma20,ma60),mn=Math.min(ma5,ma10,ma20,ma60);
+var spread=mx/mn-1;
+if(spread<=0.04&&ma5>ma10&&ma10>ma20&&ma20>ma60){
+hits.push({key:"glue",basis:"四线极差 "+f2(spread*100)+"% · M5>M10>M20>M60 · 粘合后多头初成"});
+}
+}
+/* 箱体突破 */
+if(i>=34){
+var top=-1,bot=1e18;
+for(var g=i-34;g<=i-4;g++){if(bars[g].h>top){top=bars[g].h;}if(bars[g].l<bot){bot=bars[g].l;}}
+var range=top/bot-1;
+if(range<=0.15&&closes[i]>top&&vr>=1){
+hits.push({key:"box",basis:"箱体 "+f2(bot)+"–"+f2(top)+"（振幅 "+f2(range*100)+"%）· 放量出箱 · 量比 "+f2(vr)});
+}
+}
+/* 老鸭头（近似） */
+if(ma60!==null&&ma60p!==null&&ma60>ma60p&&i>=59){
+var pkI=-1,pkV=-1;
+for(var p1=Math.max(0,i-45);p1<=i-20;p1++){if(closes[p1]>pkV){pkV=closes[p1];pkI=p1;}}
+if(pkI>0){
+var stV=closes[Math.max(0,pkI-20)];
+var dipI=-1,dipV=1e18;
+for(var p2=pkI;p2<=i-2;p2++){if(bars[p2].l<dipV){dipV=bars[p2].l;dipI=p2;}}
+var ma60dip=maAt(closes,60,dipI);
+if(ma60dip!==null&&pkV/stV-1>=0.12&&dipV<=ma60dip*1.06&&dipV>=ma60dip*0.94&&ma5>ma10&&ma5p3!==null&&ma5>ma5p3&&closes[i]>ma10){
+hits.push({key:"duck",basis:"鸭头高点 "+f2(pkV)+" · 回踩 MA60（"+f2(ma60dip)+"）附近 · MA5 上穿 MA10 抬头 · 近似判定"});
+}
+}
+}
+/* 强势趋势 */
+if(bull&&closes[i]>ma5&&i>=20&&(closes[i]/closes[i-20]-1)>=0.10){
+hits.push({key:"trend",basis:"多头排列 M5>M10>M20>M60 · 20 日涨幅 "+f2((closes[i]/closes[i-20]-1)*100)+"% · 收盘站 MA5 上方"});
+}
+/* scoring */
+var capVr=Math.min(20,vr*8);
+var to=stock.turnover||0;
+var capTo=(to>=1e9)?20:(to>=5e8)?16:(to>=2e8)?12:(to>=1e8)?8:(to>=5e7)?5:(to>0?2:0);
+var capital=Math.min(40,capVr+capTo);
+var dwm=bull?25:((ma5>ma10&&ma10>ma20)?18:((ma5>ma20&&closes[i]>ma20)?12:(closes[i]>ma20?8:((ma60!==null&&closes[i]>ma60)?5:0))));
+var rank=stock.rank;
+var theme=(rank<=10)?20:(rank<=30)?16:(rank<=60)?12:(rank<=100)?8:5;
+var form=hits.length>=3?10:(hits.length===2?8:(hits.length===1?6:0));
+var maScore=0,spread2=null;
+if(ma60!==null){spread2=Math.max(ma5,ma10,ma20,ma60)/Math.min(ma5,ma10,ma20,ma60)-1;}
+maScore=(spread2!==null&&spread2<=0.02)?5:((spread2!==null&&spread2<=0.04)?4:(bull?3:(closes[i]>ma20?2:0)));
+var total=Math.round((capital+dwm+theme+form+maScore)*10)/10;
+return {code:stock.code,name:stock.name,price:closes[i],pct:stock.pct,rank:rank,vr:vr,hits:hits,scores:{capital:Math.round(capital*10)/10,dwm:dwm,theme:theme,form:form,ma:maScore},total:total,spread:spread2,turnover:to};
+}
+function stratName(key){for(var i=0;i<STRATS.length;i++){if(STRATS[i].key===key){return STRATS[i];}}return {name:key,cls:""};}
+function runScan(){
+if(scanning){return;}
+scanning=true;scanDone=false;
+$("btnScan").disabled=true;$("btnScan").textContent="扫描中…";
+$("scanDot").className="dot";
+$("scanStatus").textContent="扫描中 · 拉取强势池…";
+$("scanFlowState").textContent="扫描中";
+setScanProgress("拉取强势池（东方财富涨幅榜前 200）…");
+scanLog('<span class="lt">'+nowHMS()+'</span> <span class="lb">启动扫描</span> · 拉取强势池');
+fetchJSON(clistUrl("push2.eastmoney.com"),15000).catch(function(){return fetchJSON(clistUrl("push2delay.eastmoney.com"),15000);})
+.then(function(j){
+var diff=(j&&j.data&&j.data.diff)||[];
+var pool=[];
+if(diff.length===undefined){for(var k in diff){pool.push(diff[k]);}}
+else{pool=diff;}
+if(!pool.length){throw new Error("empty pool");}
+var ztCount=0;
+for(var z=0;z<pool.length;z++){if((pool[z].f3||0)>=9.8){ztCount++;}}
+/* pool top10 */
+var ph="";
+for(var t=0;t<Math.min(10,pool.length);t++){
+var s=pool[t];
+ph+='<div class="pool-row"><span><span class="pn">'+(s.f14||"")+'</span><span class="pc">'+(s.f12||"")+'</span></span><span class="pv"><span style="color:var(--ink2)">'+f2((s.f2||0))+'</span> · <span style="color:var(--red2)">+'+f2((s.f3||0))+'%</span></span></div>';
+}
+$("poolBody").innerHTML=ph;
+$("poolState").textContent="东方财富 · "+nowHM()+" 拉取";
+$("sbPool").innerHTML=pool.length+' <small>只</small>';
+scanLog('<span class="lt">'+nowHMS()+'</span> 强势池 <span class="lg">'+pool.length+' 只</span> · 涨幅 ≥9.8% 约 '+ztCount+' 只');
+/* candidates */
+var cands=[];
+for(var c2=0;c2<pool.length&&cands.length<40;c2++){
+var s2=pool[c2];
+var nm=s2.f14||"";
+if(!s2.f12||/ST|退/.test(nm)){continue;}
+cands.push({code:s2.f12,name:nm,pct:s2.f3||0,turnover:s2.f6||0,rank:c2+1});
+}
+$("sbCand").innerHTML=cands.length+' <small>只</small>';
+setScanProgress("逐只核 K 线 0/"+cands.length+"…");
+var results=[], fails=0, doneN=0, idx=0, conc=5;
+function worker(){
+if(idx>=cands.length){return;}
+var st=cands[idx++];
+fetchJSON(klineUrl(st.code,70),15000).then(function(j){
+var ks=(j&&j.data&&j.data.klines)||[];
+var bars=[];
+for(var b=0;b<ks.length;b++){var p=ks[b].split(",");bars.push({d:p[0],o:parseFloat(p[1]),c:parseFloat(p[2]),h:parseFloat(p[3]),l:parseFloat(p[4]),v:parseFloat(p[5])});}
+if(bars.length>=35){var r=analyze(st,bars);if(r){results.push(r);}else{fails++;}}
+else{fails++;}
+}).catch(function(){fails++;})
+.then(function(){
+doneN++;
+setScanProgress("逐只核 K 线 "+doneN+"/"+cands.length+"…");
+updateStratProgress(doneN,cands.length);
+if(doneN>=cands.length){finish();}
+else{worker();}
+});
+}
+var finished=false;
+function finish(){
+if(finished){return;}finished=true;
+completeScan(results,fails,cands.length);
+}
+for(var w=0;w<conc;w++){worker();}
+})
+.catch(function(){
+scanning=false;
+$("btnScan").disabled=false;$("btnScan").textContent="立即扫描";
+$("scanDot").className="dot err";
+$("scanStatus").textContent="强势池获取失败 · 请检查网络";
+$("scanFlowState").textContent="获取失败";
+setScanProgress("");
+$("poolBody").innerHTML='<div class="err-box">强势池获取失败 · 请检查网络</div>';
+$("poolState").textContent="获取失败";
+scanLog('<span class="lt">'+nowHMS()+'</span> <span class="lr">强势池获取失败</span> · 请检查网络后重试');
+});
+}
+function updateStratProgress(doneN,total){
+var cards=document.querySelectorAll("#stratCol .card");
+for(var i=0;i<cards.length;i++){
+cards[i].querySelector(".strat-done").textContent=doneN;
+cards[i].querySelector(".strat-bar").style.width=(total?doneN/total*100:0)+"%";
+var bd=cards[i].querySelector(".strat-badge");
+bd.textContent="扫描中";bd.className="badge amber strat-badge";
+}
+}
+function completeScan(results,fails,analyzed){
+scanning=false;scanDone=true;
+$("btnScan").disabled=false;$("btnScan").textContent="立即扫描";
+var signals=[];
+for(var i=0;i<results.length;i++){if(results[i].total>=60&&results[i].hits.length>=1){signals.push(results[i]);}}
+signals.sort(function(a,b){return b.total-a.total;});
+if(signals.length>10){signals=signals.slice(0,10);}
+var resN=0;
+for(var r=0;r<signals.length;r++){if(signals[r].hits.length>=2){resN++;}}
+var outN=analyzed-signals.length;
+var t=nowHM();
+$("scanBig").textContent=signals.length;
+$("scanStatSig").textContent=signals.length+" 条";
+$("scanStatRes").textContent=resN+" 条";
+$("scanStatOut").textContent=outN+" 只";
+$("scanStatTime").textContent="最近扫描 "+t;
+$("sbScanTime").textContent=t;
+$("sbOut").innerHTML=outN+' <small>只</small>';
+$("scanDot").className="dot";
+$("scanStatus").textContent="扫描完成 · 最近扫描 "+t+" · 强势池前 "+analyzed+" 只逐只核 K 线";
+$("scanFlowState").textContent="已完成 "+t;$("scanFlowState").style.color="var(--green)";
+setScanProgress("");
+/* per-strategy counts */
+var counts={};
+for(var s2=0;s2<signals.length;s2++){for(var hh=0;hh<signals[s2].hits.length;hh++){var kk=signals[s2].hits[hh].key;counts[kk]=(counts[kk]||0)+1;}}
+var cards=document.querySelectorAll("#stratCol .card");
+for(var c3=0;c3<cards.length;c3++){
+var key=cards[c3].getAttribute("data-strat");
+var bd2=cards[c3].querySelector(".strat-badge");
+var cn=counts[key]||0;
+bd2.textContent=cn>0?("信号 "+cn):"完工";
+bd2.className="badge strat-badge"+(cn>0?"":" idle");
+cards[c3].querySelector(".strat-done").textContent=analyzed;
+cards[c3].querySelector(".strat-bar").style.width="100%";
+}
+var nodes=document.querySelectorAll("[data-node]");
+for(var nd=0;nd<nodes.length;nd++){
+var nk=nodes[nd].getAttribute("data-node");
+nodes[nd].querySelector(".ns").textContent="信号 "+(counts[nk]||0);
+var lab=nodes[nd].querySelector(".hotlab");
+if(lab){lab.style.display="none";}
+if((counts[nk]||0)>0){nodes[nd].className="node done";}
+}
+/* events */
+$("scanEventCount").textContent=signals.length+" 条信号 · "+t;
+if(signals.length){
+var eh="";
+for(var e2=0;e2<signals.length;e2++){
+var sg=signals[e2];
+var names=[];
+for(var h2=0;h2<sg.hits.length;h2++){names.push(stratName(sg.hits[h2].key).name);}
+var primary=sg.hits[0];
+eh+='<div class="event"><span class="et">'+t+'</span><span class="hit '+stratName(primary.key).cls+'">命中</span><div class="em"><div class="t1">'+sg.name+' <span style="color:var(--ink3);font-size:11px;font-family:var(--mono)">'+sg.code+'</span> · '+names.join(" + ")+'</div><div class="t2">依据 · '+primary.basis+' · 量比 '+f2(sg.vr)+'</div></div><span class="ep score">'+f2(sg.total)+' <small>分</small></span></div>';
+}
+$("scanEvents").innerHTML=eh;
+}else{
+$("scanEvents").innerHTML='<div class="empty-state"><b>本轮无信号</b> · 前 '+analyzed+' 只候选无一同时满足「命中战法 + 总分 ≥60」</div>';
+}
+/* factor: top signal */
+if(signals.length){
+var top=signals[0];
+function srow(k,max,v,small){return '<div class="frow"><span class="fk">'+k+'</span><div class="bar fp"><i style="width:'+(max?Math.max(0,Math.min(100,v/max*100)):0)+'%"></i></div><span class="fv">'+f2(v)+' / '+max+(small?('<small>'+small+'</small>'):"")+'</span></div>';}
+$("scanFactorBody").innerHTML='<div class="f-head"><span class="stk">'+top.name+'</span><span class="badge amber">'+stratName(top.hits[0].key).name+'</span></div><div class="f-rows">'
++srow("资金",40,top.scores.capital,"量比 "+f2(top.vr)+" · 成交额 "+f2(top.turnover/1e8)+" 亿")
++srow("日周月",25,top.scores.dwm,"均线多头程度")
++srow("题材",20,top.scores.theme,"涨幅榜第 "+top.rank+" 位 · 热度近似")
++srow("形态",10,top.scores.form,"命中 "+top.hits.length+" 套战法")
++srow("均线",5,top.scores.ma,top.spread!==null?("四线极差 "+f2(top.spread*100)+"%"):"")
++'</div><div class="f-total"><span class="tl">总分</span><span class="tv">'+f2(top.total)+'</span><span class="tn">'+top.code+' · 现价 '+f2(top.price)+' · '+(top.pct>=0?"+":"")+f2(top.pct)+'%</span></div>';
+$("scanFactorState").textContent="已生成 "+t;$("scanFactorState").style.color="var(--green)";
+}
+scanLog('<span class="lt">'+nowHMS()+'</span> 核 K 线完工 · 分析 '+analyzed+' 只'+(fails?' · <span class="la">K 线失败 '+fails+' 只已跳过</span>':''));
+if(signals.length){
+for(var s3=0;s3<Math.min(3,signals.length);s3++){
+scanLog('<span class="lt">'+nowHMS()+'</span> <span class="lg">信号</span> '+signals[s3].name+' · '+stratName(signals[s3].hits[0].key).name+' · 总分 '+f2(signals[s3].total));
+}
+}
+scanLog('<span class="lt">'+nowHMS()+'</span> <span class="lg">完工</span> · 信号 '+signals.length+' 条 · 共振 '+resN+' · 剔除 '+outN+' 只');
+}
+
+/* ============ WIRING ============ */
+$("btnRefresh").addEventListener("click",function(){loadQuotes();});
+$("btnScan").addEventListener("click",function(){runScan();});
+window.__startScan=function(){runScan();};
+loadQuotes();
+setInterval(loadQuotes,30000);
+})();
+</script>
+</body>
+</html>
