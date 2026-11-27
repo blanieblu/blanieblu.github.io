@@ -1425,9 +1425,20 @@ addLog('<span class="lt">'+nowHMS()+'</span> 持仓战法判定 · 波段T <span
 renderQuotes(lastTs);
 }
 }
-for(var vi=0;vi<HOLDINGS.length;vi++){
-(function(h){
-function use(bars){
+function emBars(j){
+var ks=(j&&j.data&&j.data.klines)||[];
+var bars=[];
+for(var b=0;b<ks.length;b++){var p=ks[b].split(",");bars.push({d:p[0],o:parseFloat(p[1]),c:parseFloat(p[2]),h:parseFloat(p[3]),l:parseFloat(p[4]),v:parseFloat(p[5])});}
+return bars;
+}
+function txBars(j,h){
+var dd=(j&&j.data&&j.data[prefix(h.code)+h.code])||{};
+var arr=dd.qfqday||dd.day||[];
+var tb=[];
+for(var b2=0;b2<arr.length;b2++){var p2=arr[b2];tb.push({d:p2[0],o:parseFloat(p2[1]),c:parseFloat(p2[2]),h:parseFloat(p2[3]),l:parseFloat(p2[4]),v:parseFloat(p2[5])});}
+return tb;
+}
+function useBars(h,bars){
 try{
 if(bars.length>=65){
 var last=bars[bars.length-1];
@@ -1438,25 +1449,23 @@ HV[h.code]=res?verdictOf(bars,res):{nodata:true};
 }catch(e){HV[h.code]={nodata:true};}
 done();
 }
-fetchJSON(klineUrl(h.code,200),15000).then(function(j){
-var ks=(j&&j.data&&j.data.klines)||[];
-var bars=[];
-for(var b=0;b<ks.length;b++){var p=ks[b].split(",");bars.push({d:p[0],o:parseFloat(p[1]),c:parseFloat(p[2]),h:parseFloat(p[3]),l:parseFloat(p[4]),v:parseFloat(p[5])});}
-return bars;
-}).catch(function(){return [];}).then(function(bars){
-if(bars.length>=65){use(bars);}
-else{
-fetchJSON("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+prefix(h.code)+h.code+",day,,,200,qfq",15000).then(function(j){
-var dd=(j&&j.data&&j.data[prefix(h.code)+h.code])||{};
-var arr=dd.qfqday||dd.day||[];
-var tb=[];
-for(var b2=0;b2<arr.length;b2++){var p2=arr[b2];tb.push({d:p2[0],o:parseFloat(p2[1]),c:parseFloat(p2[2]),h:parseFloat(p2[3]),l:parseFloat(p2[4]),v:parseFloat(p2[5])});}
-use(tb);
-}).catch(function(){HV[h.code]={nodata:true};done();});
-}
+function loadOne(h,retry,fin){
+fetchJSON(klineUrl(h.code,200),10000).then(emBars).catch(function(){return [];}).then(function(bars){
+if(bars.length>=65){useBars(h,bars);fin();return;}
+fetchJSON("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+prefix(h.code)+h.code+",day,,,200,qfq",12000).then(function(j){return txBars(j,h);}).catch(function(){return [];}).then(function(tb){
+if(tb.length>=65){useBars(h,tb);fin();}
+else if(!retry){setTimeout(function(){loadOne(h,true,fin);},1500);}
+else{useBars(h,tb);fin();}
 });
-})(HOLDINGS[vi]);
+});
 }
+var vIdx=0;
+function vWorker(){
+if(vIdx>=HOLDINGS.length){return;}
+var h=HOLDINGS[vIdx++];
+loadOne(h,false,vWorker);
+}
+for(var vw=0;vw<4;vw++){vWorker();}
 }
 
 /* ============ REVIEW SNAPSHOT RENDER ============ */
