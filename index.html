@@ -358,6 +358,21 @@ body{overflow-x:clip}
 .h-right{flex:0 0 158px;display:flex;flex-direction:column;gap:9px;border-left:1px solid var(--line);padding-left:18px}
 .h-right .row{flex-direction:row;justify-content:space-between;align-items:baseline;text-align:left}
 }
+/* 战法卡紧凑化（2026-11-27 用户反馈：六套战法占幅太长） */
+#stratCol{gap:8px;margin-top:10px}
+#stratCol .card{padding:10px 11px}
+#stratCol .mod-foot{margin-top:8px}
+@media(max-width:560px){
+.strat-grid{grid-template-columns:repeat(2,1fr)}
+#stratCol .mod-head{gap:6px}
+#stratCol .mod-head h3{font-size:13px}
+#stratCol .mod-head .en{display:none}
+#stratCol .glyph{width:25px;height:25px;font-size:12.5px;border-radius:6px}
+#stratCol .mod-body{font-size:11px;margin-top:6px;line-height:1.45}
+#stratCol .badge{font-size:9.5px;padding:0 5px}
+#stratCol .mod-foot{margin-top:6px}
+#stratCol .done{font-size:10.5px}
+}
 </style>
 </head>
 <body>
