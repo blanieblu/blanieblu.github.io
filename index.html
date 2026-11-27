@@ -303,6 +303,28 @@ body{overflow-x:clip}
 .sbox .v{font-size:20px}
 }
 
+/* 紧凑化 + 悬浮刷新按钮（2026-11-27 用户反馈：整体偏大、刷新按钮位置不便） */
+.wrap{padding:11px max(11px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(11px,env(safe-area-inset-left))}
+.card{padding:11px 12px}
+.hold-grid,.strat-grid,.trio{gap:9px}
+.trio{margin-top:10px}
+.stat-boxes{gap:8px;margin-top:11px}
+.hcard{padding:10px 11px}
+.hc-name{font-size:14.5px}
+.hc-sub{margin-top:2px;line-height:1.5}
+.hc-price{margin-top:7px}
+.hc-price .p{font-size:23px}
+.hc-grid{margin-top:9px;gap:6px}
+.hc-pts{margin-top:9px}
+.hc-day{margin-top:7px}
+.mod-body{margin-top:8px;font-size:12.5px}
+.b-title h1{font-size:21px}
+.h-mid .num{font-size:33px}
+.tab-btn{padding:8px 14px;min-height:38px}
+.h-actions{margin-top:0;height:0}
+#btnRefresh{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;background:var(--green);color:#04150d;border:none;font-weight:800;font-size:14.5px;padding:13px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 1px rgba(46,230,168,.4);min-height:48px;cursor:pointer}
+#btnRefresh:active{transform:scale(.96)}
+@media(min-width:640px){.h-mid .num{font-size:44px}}
 </style>
 </head>
 <body>
