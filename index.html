@@ -521,8 +521,10 @@ body{overflow-x:clip}
 <div>
 <div class="sc-row"><span class="k">开工 · 开盘预测卖点信号</span><span class="v">13 条</span></div>
 <div class="sc-row"><span class="k">收盘 · 卖点命中</span><span class="v g">13 / 13</span></div>
+<div class="sc-row"><span class="k">收盘 · 当日回血</span><span class="v g">+18.8 万</span></div>
+<div class="sc-row"><span class="k">收盘 · 全涨 · 涨停</span><span class="v">13 / 13 · 6 只</span></div>
 <div class="bar b-green sc-bar"><i style="width:100%"></i></div>
-<div class="sc-note">买点命中 1/13 · 方向命中 4/13 · 当日核对 104 只次 · 此卡为 11-27 收盘快照，非实时</div>
+<div class="sc-note">买点命中 1/13 · 方向命中 4/13 · 当日核对 104 只次<br>复盘结论：卖点按昨收 +2~3%、买点下移到昨天低点附近、跌破前低不接 · 已写入实时价位规则 · 此卡为 11-27 收盘快照，非实时</div>
 </div>
 <div>
 <div class="spark-cap">中国长城 · 11-27 分时</div>
@@ -541,6 +543,18 @@ body{overflow-x:clip}
 <p class="card-title"><span>EVENT LOG · 实时触发 · 每个信号都有依据</span><span id="eventCount">等待行情</span></p>
 <div id="eventLog">
 <div class="empty-state">行情到达后 · 按「标的 · 动作 · 依据 · 涨跌幅」逐条列出当前触发</div>
+</div>
+</section>
+
+<!-- REVIEW-LOG-SNAPSHOT 2026-11-27：每日收盘后替换为当天复盘 -->
+<section class="card">
+<p class="card-title"><span>EVENT LOG · 复盘记录 · 2026-11-27</span><span style="color:var(--amber)">收盘快照 · 非实时</span></p>
+<div>
+<div class="event"><span class="et">09:15</span><span class="hit">预测</span><div class="em"><div class="t1">开盘前计划 · 13 只价位表</div><div class="t2">依据 · 卖点 = 昨收 +2.5%、买点 = 昨低附近 · 计划与当日预测已发微信</div></div></div>
+<div class="event"><span class="et">盘中</span><span class="hit green">盯盘</span><div class="em"><div class="t1">每半小时检查 · 全天 6 轮</div><div class="t2">依据 · 交易时段逐只核对卖点 / 买点 / 破位 · 有做 T 机会即微信提醒</div></div></div>
+<div class="event"><span class="et">11-27</span><span class="hit">涨停</span><div class="em"><div class="t1">中国长城 · 封涨停</div><div class="t2">依据 · 10.60 → 11.66 · 当日封板</div></div><span class="ep">+10.00%</span></div>
+<div class="event"><span class="et">11-27</span><span class="hit green">今日之星</span><div class="em"><div class="t1">鼎龙股份 · 尾盘拉升</div><div class="t2">依据 · 收盘 +18.87% · 13 只中涨幅第一</div></div><span class="ep">+18.87%</span></div>
+<div class="event"><span class="et">15:10</span><span class="hit purple">复盘</span><div class="em"><div class="t1">复盘打分 · 今日回血约 +18.8 万</div><div class="t2">依据 · 卖点命中 13/13 · 买点命中 1/13 · 方向命中 4/13 · 结论已写入价位规则</div></div></div>
 </div>
 </section>
 
