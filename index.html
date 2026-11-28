@@ -709,6 +709,7 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 .sk-sec{font-size:12px;font-weight:700;color:var(--ink2);margin:12px 0 4px}
 .sk-hit{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed rgba(27,39,66,.7);font-size:11.5px}
 .sk-hit .sk-basis{color:var(--ink2);line-height:1.55}
+.stock-log{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-top:8px;line-height:1.8;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -1037,6 +1038,7 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 <section class="card" id="stockCard" style="margin-top:12px">
 <p class="card-title"><span id="stockTitle">单只股票分析</span><span><span id="stockTime"></span> <button class="btn" id="btnStockRefresh" type="button">刷新</button></span></p>
 <div id="stockBody"><div class="empty-state">搜索任意 A 股 · 展示现价、卖点 / 买点参考、六套战法命中、因子打分与判定（与持仓同一套规则）</div></div>
+<div id="stockLog" class="stock-log"></div>
 </section>
 
 <footer>
@@ -1862,6 +1864,7 @@ var tomoEl=$("rTomo"); if(tomoEl){tomoEl.innerHTML=th;}
 /* ============ 个股分析（全市场搜索 · 与 App 同一方式） ============ */
 var stockCur=null;
 function stockSetState(t){var el=$("stockState");if(el){el.textContent=t;}}
+function stockLog(t){var el=$("stockLog");if(el){el.textContent+=(el.textContent?"\n":"")+nowHMS()+" "+t;}}
 function stockQuickRender(){
 var qh="";
 for(var i=0;i<HOLDINGS.length;i++){qh+='<button class="qchip" type="button" data-code="'+HOLDINGS[i].code+'">'+HOLDINGS[i].name+'</button>';}
@@ -1903,13 +1906,15 @@ for(var k=0;k<items.length;k++){items[k].addEventListener("click",function(){sto
 function stockAnalyze(code,nameHint){
 stockCur={code:code,name:nameHint||""};
 $("stockResults").innerHTML="";
+$("stockLog").textContent="";
+stockLog("开始分析 "+code+" · 拉腾讯行情");
 $("stockTitle").textContent="单只股票分析 · "+(nameHint?(nameHint+" "):"")+code;
 $("stockBody").innerHTML='<div class="empty-state">正在拉取行情与 K 线…</div>';
 stockSetState("分析中 · 拉行情…");
 if(window.__stockWatch){clearTimeout(window.__stockWatch);}
 window.__stockWatch=setTimeout(function(){
 var wb=$("stockBody");
-if(wb&&wb.innerHTML.indexOf("正在拉取")>=0){wb.innerHTML='<div class="empty-state">拉取超时 · 行情接口无响应（多为网络问题）· 点「刷新」重试，或换一只试试</div>';stockSetState("拉取超时");}
+if(wb&&wb.innerHTML.indexOf("正在拉取")>=0){stockLog("看门狗触发 · 45 秒未完成");wb.innerHTML='<div class="empty-state">拉取超时 · 行情接口无响应（多为网络问题）· 点「刷新」重试，或换一只试试</div>';stockSetState("拉取超时");}
 },45000);
 var sym=prefix(code)+code;
 var sc=document.createElement("script");
@@ -1928,10 +1933,13 @@ document.body.appendChild(sc);
 }
 function stockQuoteDone(q,code){
 stockSetState(q?"行情已到 · 拉 K 线…":"行情未到 · 拉 K 线…");
-fetchJSON(klineUrl(code,200),10000).then(emBars).catch(function(){return [];}).then(function(bars){
-if(bars.length>=65){stockRenderSafe(q,code,bars);return;}
+stockLog("行情"+(q?("已到 · "+(q.name||"")+" "+f2(q.price)):"未到")+" · 开始拉东方财富 K 线");
+fetchJSON(klineUrl(code,200),10000).then(emBars).catch(function(err){stockLog("东方财富 K 线失败 · "+((err&&err.message)||err));return [];}).then(function(bars){
+if(bars.length>=65){stockLog("东方财富 K 线 "+bars.length+" 根 · 渲染中");stockRenderSafe(q,code,bars);return;}
+stockLog("东方财富 K 线 "+bars.length+" 根 · 不足 65 · 换腾讯备用源");
 stockSetState("东方财富 K 线不足 · 换腾讯备用源…");
-fetchJSON("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+prefix(code)+code+",day,,,200,qfq",12000).then(function(j){return txBars(j,{code:code});}).catch(function(){return [];}).then(function(tb){
+fetchJSON("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+prefix(code)+code+",day,,,200,qfq",12000).then(function(j){return txBars(j,{code:code});}).catch(function(err){stockLog("腾讯 K 线失败 · "+((err&&err.message)||err));return [];}).then(function(tb){
+stockLog("腾讯 K 线 "+tb.length+" 根 · 渲染中");
 stockRenderSafe(q,code,tb);
 });
 });
