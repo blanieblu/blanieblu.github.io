@@ -637,6 +637,30 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 .frow{grid-template-columns:40px 1fr 56px}
 #stratCol .card{border-radius:7px}
 }
+
+/* 改版5（2026-11-28：与 App 定稿布局对齐）：动作区并入右栏作触发速览、持仓改单卡分隔行列表、事件/复盘/明日关注全宽依次排 */
+@media(max-width:560px){
+#panel-t{grid-template-areas:"strip flow" "strip trig" "strip factor" "strip stats" "hold hold" "events events" "review review" "tomo tomo" "log log" "foot foot"}
+#actionCard{grid-area:trig;margin-top:0}
+#actionCard .card-title{margin-bottom:2px}
+#actionBody{grid-template-columns:1fr;max-height:148px;overflow:hidden}
+.act-item{padding:2px 0}
+.hold-grid{gap:0}
+.hrow{border:none;border-bottom:1px solid rgba(27,39,66,.8);border-radius:0;background:none;padding:5px 4px}
+.hrow:last-child{border-bottom:none}
+.hrow.trig-sell{background:rgba(255,77,109,.05);box-shadow:inset 3px 0 0 var(--red)}
+.hrow.trig-buy{background:rgba(46,230,168,.05);box-shadow:inset 3px 0 0 var(--green)}
+.hr-l2{display:flex;align-items:center;gap:3px 12px;flex-wrap:wrap;font-size:10px;color:var(--ink2);margin-top:2px;white-space:normal;overflow:visible}
+.hr-l2 b{font-family:var(--mono);color:var(--ink)}
+.hr-l2 .d-sell{color:var(--red2);font-weight:700}
+.hr-l2 .d-buy{color:var(--green);font-weight:700}
+.hr-l2 .hr-verdict{margin-left:auto;display:flex;align-items:center;gap:6px}
+.hr-l3{display:block;font-size:9.5px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-l3 b{font-family:var(--mono);color:var(--ink2);font-weight:600}
+#eventLog{max-height:264px}
+.node .circ{width:24px;height:24px;font-size:10px}
+.node .nn{font-size:8px}
+}
 </style>
 </head>
 <body>
@@ -1221,8 +1245,8 @@ var quiet=true; /* 改版2（2026-11-28）：全部持仓统一紧凑行，配�
 if(quiet){
 cardHtml='<div class="hrow '+rowCls+'">'
 +'<div class="hr-l1"><span class="hc-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span><span class="st '+stCls+'">'+status+'</span><span class="hr-price"><span class="p">'+f2(q.price)+'</span><span class="'+(q.pct>=0?"chg-up":"chg-down")+'">'+(zt?'<span class="zt">涨停</span>':"")+(q.pct>=0?"+":"")+f2(q.pct)+'%</span></span></div>'
-+'<div class="hr-l2">'+(h.shares?h.shares.toLocaleString("en-US")+" 股":"股数未记录")+' · 成本 '+(h.cost?f2(h.cost)+" 元":"未记录")+' · 浮亏 '+(floatPL!==null?fmtMoney(floatPL):"未记录")+' · 今日盈亏 '+(dayPL!==null?fmtMoney(dayPL):"未记录")+'</div>'
-+'<div class="hr-l3"><span>卖点 <b>'+f2(sell)+'</b> <span class="d-sell">'+(sellTrig?("已过 +"+f2((q.price-sell)/sell*100)+"%"):("还差 "+f2(distSell)+"%"))+'</span></span><span>买点 <b>'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber)">估算</span>':"")):"计算中")+'</b>'+(distBuy!==null?(' <span class="d-buy">'+(buyTrig?"已触及":("距 "+f2(distBuy)+"%"))+'</span>'):"")+'</span><span class="hr-verdict">'+verdictChip(h.code)+'</span></div>'
++'<div class="hr-l2"><span>卖点 <b>'+f2(sell)+'</b> <span class="d-sell">'+(sellTrig?("已过 +"+f2((q.price-sell)/sell*100)+"%"):("还差 "+f2(distSell)+"%"))+'</span></span><span>买点 <b>'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber)">估算</span>':"")):"计算中")+'</b>'+(distBuy!==null?(' <span class="d-buy">'+(buyTrig?"已触及":("距 "+f2(distBuy)+"%"))+'</span>'):"")+'</span><span class="hr-verdict">'+verdictChip(h.code)+'</span></div>'
++'<div class="hr-l3">高 <b>'+f2(q.high)+'</b> · 低 <b>'+f2(q.low)+'</b> · 昨收 <b>'+f2(q.prevClose)+'</b> · 昨低 <b>'+((pl&&pl.low)?f2(pl.low):"—")+'</b> · '+(h.shares?h.shares.toLocaleString("en-US")+" 股":"股数未记录")+' · 成本 '+(h.cost?f2(h.cost):"未记录")+' · 浮亏 '+(floatPL!==null?fmtMoney(floatPL):"未记录")+' · 今日 '+(dayPL!==null?fmtMoney(dayPL):"未记录")+'</div>'
 +'</div>';
 }
 entries.push({rank:rank,dist:distKey,html:cardHtml});
