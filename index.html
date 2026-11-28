@@ -905,6 +905,11 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 #flowChips .chip{cursor:pointer}
 #scanFactorBody .f-head{cursor:pointer}
 #stratCol [data-strat]{cursor:pointer}
+
+/* 改版22（2026-11-28：扫描页穿透补全）：用户反馈扫描里很多数据点不动——扫描因子卡只有标题行能点（因子行/总分行不行）、持仓页因子卡（今日最强）整张不能点、扫描页的流程节点与统计盒是死的。本版：① 扫描因子卡整卡（标题+因子行+总分）穿透到总分最高个股；② 持仓页因子卡穿透到今日最强持仓；③ 扫描页 LIVE FLOW 六个战法节点可点，按该战法筛信号（与战法卡同一套）；④ 持仓页 LIVE FLOW 的卖/接/破节点可点，按状态筛持仓（与模块卡同一套）；⑤ 扫描页「标的池」「候选」统计盒可点，跳到强势池/信号列表 */
+#factorBody .f-head{cursor:pointer}
+[data-node]{cursor:pointer}
+#flowSellNode,#flowBuyNode,#flowBreakNode{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1648,7 +1653,7 @@ var pl=PL[h.code];
 var buy=(pl&&pl.low)?pl.low*1.005:((pl&&pl.tried)?q.prevClose*0.97:null);
 var distBuy=(buy!==null)?((q.price/buy-1)*100):null;
 function row(k,w,v,small){return '<div class="frow"><span class="fk">'+k+'</span><div class="bar fp"><i style="width:'+Math.max(0,Math.min(100,w))+'%"></i></div><span class="fv">'+v+(small?('<small>'+small+'</small>'):"")+'</span></div>';}
-var html='<div class="f-head"><span class="stk">'+h.name+'</span><span class="badge amber">今日最强 · 按涨幅</span></div><div class="f-rows">'
+var html='<div class="f-head" data-code="'+h.code+'"><span class="stk">'+h.name+'</span><span class="badge amber">今日最强 · 按涨幅</span></div><div class="f-rows">'
 +row("涨幅",q.pct/20*100,f2(Math.max(0,Math.min(20,q.pct)))+" / 20","实际 "+(q.pct>=0?"+":"")+f2(q.pct)+"%")
 +row("日内振幅",amp/20*100,f2(Math.min(20,amp))+" / 20","高 "+f2(q.high)+" · 低 "+f2(q.low))
 +row("现价位置",posScore/20*100,f2(posScore)+" / 20","日内区间位置 "+f2(pos*100)+"%")
@@ -1934,13 +1939,13 @@ else{$("scanEvents").innerHTML+=nh;}
 if(signals.length){
 var top=signals[0];
 function srow(k,max,v,small){return '<div class="frow"><span class="fk">'+k+'</span><div class="bar fp"><i style="width:'+(max?Math.max(0,Math.min(100,v/max*100)):0)+'%"></i></div><span class="fv">'+f2(v)+' / '+max+(small?('<small>'+small+'</small>'):"")+'</span></div>';}
-$("scanFactorBody").innerHTML='<div class="f-head" data-code="'+top.code+'"><span class="stk">'+top.name+'</span><span class="badge amber">'+stratName(top.hits[0].key).name+'</span></div><div class="f-rows">'
+$("scanFactorBody").innerHTML='<div data-code="'+top.code+'"><div class="f-head"><span class="stk">'+top.name+'</span><span class="badge amber">'+stratName(top.hits[0].key).name+'</span></div><div class="f-rows">'
 +srow("资金",40,top.scores.capital,"量比 "+f2(top.vr)+" · 成交额 "+f2(top.turnover/1e8)+" 亿")
 +srow("日周月",25,top.scores.dwm,"均线多头程度")
 +srow("题材",20,top.scores.theme,"涨幅榜第 "+top.rank+" 位 · 热度近似")
 +srow("形态",10,top.scores.form,"命中 "+top.hits.length+" 套战法")
 +srow("均线",5,top.scores.ma,top.spread!==null?("四线极差 "+f2(top.spread*100)+"%"):"")
-+'</div><div class="f-total"><span class="tl">总分</span><span class="tv">'+f2(top.total)+'</span><span class="tn">'+top.code+' · 现价 '+f2(top.price)+' · '+(top.pct>=0?"+":"")+f2(top.pct)+'%</span></div>';
++'</div><div class="f-total"><span class="tl">总分</span><span class="tv">'+f2(top.total)+'</span><span class="tn">'+top.code+' · 现价 '+f2(top.price)+' · '+(top.pct>=0?"+":"")+f2(top.pct)+'%</span></div></div>';
 $("scanFactorState").textContent="已生成 "+t;$("scanFactorState").style.color="var(--green)";
 }
 scanLog('<span class="lt">'+nowHMS()+'</span> 核 K 线完工 · 分析 '+analyzed+' 只'+(fails?' · <span class="la">K 线失败 '+fails+' 只已跳过</span>':''));
@@ -2454,6 +2459,7 @@ drillWire("scanEvents");
 drillWire("poolBody");
 drillWire("flowChips");
 drillWire("scanFactorBody");
+drillWire("factorBody");
 function statusWire(id,f){
 var el=$(id);
 if(!el){return;}
@@ -2469,6 +2475,16 @@ statusWire("modBuyCard","buy");
 statusWire("modBreakCard","brk");
 statusWire("sbSellBox","sell");
 statusWire("sbBuyBox","buy");
+statusWire("flowSellNode","sell");
+statusWire("flowBuyNode","buy");
+statusWire("flowBreakNode","brk");
+function scrollWire(el,tid){
+if(!el){return;}
+el.style.cursor="pointer";
+el.addEventListener("click",function(){var t=$(tid);if(t&&t.scrollIntoView){t.scrollIntoView({behavior:"smooth",block:"start"});}});
+}
+if($("sbPool")){scrollWire($("sbPool").parentNode,"poolBody");}
+if($("sbCand")){scrollWire($("sbCand").parentNode,"scanEvents");}
 var stratFilter="all";
 var scards=document.querySelectorAll("#stratCol [data-strat]");
 for(var sf=0;sf<scards.length;sf++){scards[sf].addEventListener("click",function(){
@@ -2480,6 +2496,15 @@ var all2=document.querySelectorAll("#stratCol [data-strat]");
 for(var y=0;y<all2.length;y++){all2[y].style.outline=(all2[y]===this&&stratFilter!=="all")?"1px solid var(--green)":"";}
 var se=$("scanEvents");
 if(se&&se.scrollIntoView){se.scrollIntoView({behavior:"smooth",block:"start"});}
+});}
+var snodes=document.querySelectorAll("[data-node]");
+for(var sn2=0;sn2<snodes.length;sn2++){snodes[sn2].addEventListener("click",function(){
+var key=this.getAttribute("data-node");
+stratFilter=(stratFilter===key)?"all":key;
+var items=document.querySelectorAll("#scanEvents .event");
+for(var it2=0;it2<items.length;it2++){var ds2=items[it2].getAttribute("data-strats");if(ds2===null){continue;}items[it2].style.display=(stratFilter==="all"||ds2.indexOf(stratFilter)>=0)?"":"none";}
+var se3=$("scanEvents");
+if(se3&&se3.scrollIntoView){se3.scrollIntoView({behavior:"smooth",block:"start"});}
 });}
 })();
 
