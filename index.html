@@ -870,6 +870,7 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 .tp-chip.clear{border-style:dashed;color:var(--ink3)}
 .tp-act{margin-left:auto;font-size:11px;color:var(--ink2);font-weight:700;text-align:right}
 .tp-l4{font-size:10.5px;color:var(--ink2);margin-top:1px;line-height:1.5}
+.tp-log{grid-column:1/-1}
 
 /* 改版16（2026-11-28：三页签布局统一收口）：持仓/扫描/个股三面板历史上各自攒了不同的 .wrap/.card padding 与 #stratCol 专属规格，切换页签时左右边缘与卡片内距对不齐（用户所说“错位”）。此块位于样式表最后，≤560px 下三面板统一：同为 flex 纵列、同 gap、子元素零 margin 全宽、所有卡片同一 padding 与圆角（含 #stratCol）；[hidden] 面板仍强制隐藏 */
 @media(max-width:560px){
@@ -1023,7 +1024,7 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 </section>
 
 <section class="card">
-<p class="card-title"><span id="rTomoTitle">明日关注 · 下个交易日 11-30 周一</span><span style="color:var(--amber)" id="rTomoBadge">11-27 复盘快照</span></p>
+<p class="card-title"><span id="rTomoTitle">明日关注 · 逐只行动清单</span><span style="color:var(--amber)" id="rTomoBadge">11-27 复盘快照</span></p>
 <div class="tomo-grid" id="rTomo">
 <div class="tomo-item"><div class="tk">涨停 6 只 · 防一日游</div><div class="tv2">长城 / 利通 / 宏昌 / 软件 / 永鼎 / 立昂微，周一若高开低走先减不追。</div></div>
 <div class="tomo-item"><div class="tk">鼎龙 · 高开回落风险</div><div class="tv2">11-27 +18.87% 尾盘拉升，周一冲高先看量能，卖点按新昨收重算。</div></div>
@@ -2043,7 +2044,7 @@ set("rLogTitle","EVENT LOG · 复盘记录 · "+R.date);
 var lh="";
 for(var i=0;i<R.log.length;i++){var e=R.log[i];lh+='<div class="event"><span class="et">'+e.t+'</span><span class="hit '+e.cls+'">'+e.label+'</span><div class="em"><div class="t1">'+e.title+'</div><div class="t2">'+e.basis+'</div></div>'+(e.pct?('<span class="ep">'+e.pct+'</span>'):"")+'</div>';}
 var logEl=$("rLog"); if(logEl){logEl.innerHTML=lh;}
-set("rTomoTitle","明日关注 · 下个交易日 "+R.nextLabel);
+set("rTomoTitle","明日关注 · 逐只行动清单");
 set("rTomoBadge",R.dateShort+" 复盘快照");
 var th="";
 for(var j=0;j<R.tomorrow.length;j++){var t2=R.tomorrow[j];th+='<div class="tomo-item"><div class="tk">'+t2.tk+'</div><div class="tv2">'+t2.tv+'</div></div>';}
@@ -2353,16 +2354,22 @@ var ord={first:0,watch:1,hold:2};
 rows.sort(function(a,b){return ord[a.priCls]-ord[b.priCls];});
 var cnt={first:0,watch:0,hold:0};
 for(var c9=0;c9<rows.length;c9++){cnt[rows[c9].priCls]++;}
-var hh='<div class="tp-cap">逐只明日计划 · 与 App 明日关注同口径（带宽系数 '+cal.bandK+' · 限幅 1.5%–4% · 买点 ×'+cal.buyMult+' · 回测自动校准）· 点任意一行看个股详情</div>';
+var hh='';
 hh+='<div class="tp-chips"><button type="button" class="tp-chip'+(tpFilter==="first"?" on":"")+'" data-pf="first">先办 <b>'+cnt.first+'</b> 只</button><button type="button" class="tp-chip'+(tpFilter==="watch"?" on":"")+'" data-pf="watch">盯着 <b>'+cnt.watch+'</b> 只</button><button type="button" class="tp-chip'+(tpFilter==="hold"?" on":"")+'" data-pf="hold">不动 <b>'+cnt.hold+'</b> 只</button>'+(tpFilter!=="all"?'<button type="button" class="tp-chip clear" data-pf="all">看全部</button>':"")+'</div>';
 for(var j=0;j<rows.length;j++){var r=rows[j];
 if(tpFilter!=="all"&&r.priCls!==tpFilter){continue;}
 hh+='<div class="tp-row" data-code="'+r.code+'"><div class="tp-l1"><b>'+r.name+'</b><span class="tp-pri '+r.priCls+'">'+r.pri+'</span><span class="tp-pct '+(r.pct>=0?"r":"g")+'">'+(r.pct>=0?"+":"")+f2(r.pct)+'%</span><span class="tp-act">'+r.action+'</span></div><div class="tp-l2">卖 <b>'+f2(r.sell)+'</b> · 买 <b>'+f2(r.buy)+'</b> · 不接线 <b>'+f2(r.stop)+'</b></div><div class="tp-l3">理由 · '+r.reason+'</div><div class="tp-l4">触发 · '+r.trigger+'</div></div>';}
-if(cal.yTot){hh+='<div class="tp-review">昨日复盘 · 卖点命中 '+cal.ySell+'/'+cal.yTot+' · 买点命中 '+cal.yBuy+'/'+cal.yTot+'<br>滚动 20 日回测（'+cal.tot+' 个股票日）· 卖点触达 '+f2(cal.sellRate)+'% · 买点触达 '+f2(cal.buyRate)+'% · 参数每日按回测自动校准，朝 80% 触达目标修正</div>';}
+if(cal.yTot){
+var top=null;for(var tp2=0;tp2<rows.length;tp2++){if(!top||rows[tp2].pct>top.pct){top=rows[tp2];}}
+hh+='<div class="tp-log">';
+if(top&&top.pct>0){hh+='<div class="event"><span class="et">今日</span><span class="hit green">今日之星</span><div class="em"><div class="t1">'+top.name+' · 涨幅第一</div><div class="t2">依据 · 13 只持仓中今日涨幅最高</div></div><span class="ep">+'+f2(top.pct)+'%</span></div>';}
+hh+='<div class="event"><span class="et">15:10</span><span class="hit purple">复盘</span><div class="em"><div class="t1">昨日复盘 · 卖点命中 '+cal.ySell+'/'+cal.yTot+' · 买点命中 '+cal.yBuy+'/'+cal.yTot+'</div><div class="t2">依据 · 按昨日计划价位核对今日最高 / 最低点是否触达</div></div></div>';
+hh+='<div class="event"><span class="et">20日</span><span class="hit">回测</span><div class="em"><div class="t1">滚动回测 · 卖点触达 '+f2(cal.sellRate)+'% · 买点触达 '+f2(cal.buyRate)+'%</div><div class="t2">依据 · '+cal.tot+' 个股票日 · 带宽系数 '+cal.bandK+' · 买点 ×'+cal.buyMult+' · 每日按回测自动校准</div></div></div>';
+hh+='</div>';}
 el.innerHTML=hh;
 var chips=el.querySelectorAll(".tp-chip");
 for(var cb=0;cb<chips.length;cb++){chips[cb].addEventListener("click",function(ev){ev.stopPropagation();tpFilter=this.getAttribute("data-pf");renderTomorrowPlan();});}
-var bd=$("rTomoBadge");if(bd){bd.textContent="实时计算 · 同 App 口径";}
+var bd=$("rTomoBadge");if(bd){bd.textContent="实时计算";}
 }catch(e){}
 }
 function holdVerdictKey(code){
