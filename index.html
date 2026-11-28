@@ -710,6 +710,32 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 .sk-hit{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed rgba(27,39,66,.7);font-size:11.5px}
 .sk-hit .sk-basis{color:var(--ink2);line-height:1.55}
 .stock-log{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-top:8px;line-height:1.8;white-space:pre-wrap}
+
+/* 改版8（2026-11-28：手机布局收口）：此前五层网格规则互相覆盖、trio/split 靠 display:contents 拆分不可靠；本块以 !important 一次性收口为直属子元素网格——左栏只放模块/战法卡，右栏依次 FLOW/触发/复盘组，其余全宽，旧区域分配一律失效 */
+@media(max-width:560px){
+#panel-t{display:grid!important;grid-template-columns:148px minmax(0,1fr)!important;gap:4px!important;align-items:start!important;grid-template-areas:"mods flow" "mods act" "mods trio" "hold hold" "split split" "foot foot"!important}
+#panel-t>section{margin-top:0!important}
+#panel-t>.mods-strip{grid-area:mods!important}
+#liveFlowCard{grid-area:flow!important}
+#actionCard{grid-area:act!important}
+#panel-t>.trio{grid-area:trio!important;display:flex!important;flex-direction:column;gap:4px!important;margin-top:0!important}
+#panel-t>.trio>section{grid-area:auto!important;margin-top:0!important}
+#panel-t>.holdings{grid-area:hold!important}
+#panel-t>.split{grid-area:split!important;display:flex!important;flex-direction:column;gap:4px!important;margin-top:0!important}
+#panel-t>.split>section{grid-area:auto!important;margin-top:0!important}
+#panel-t>footer{grid-area:foot!important}
+#panel-scan{display:grid!important;grid-template-columns:148px minmax(0,1fr)!important;gap:4px!important;align-items:start!important;grid-template-areas:"stats stats" "strat split" "events events" "pool pool" "slog slog" "foot foot"!important}
+#panel-scan>section{margin-top:0!important}
+#panel-scan>section:nth-of-type(1){grid-area:stats!important}
+#stratCol{grid-area:strat!important;display:flex!important;flex-direction:column;gap:4px!important;margin-top:0!important}
+#stratCol>section{flex:1 1 0!important;grid-area:auto!important}
+#panel-scan>.split{grid-area:split!important;display:flex!important;flex-direction:column;gap:4px!important;margin-top:0!important}
+#panel-scan>.split>section{grid-area:auto!important;margin-top:0!important}
+#panel-scan>section:nth-of-type(2){grid-area:events!important}
+#panel-scan>section:nth-of-type(3){grid-area:pool!important}
+#panel-scan>section:nth-of-type(4){grid-area:slog!important}
+#panel-scan>footer{grid-area:foot!important}
+}
 </style>
 </head>
 <body>
@@ -1932,14 +1958,28 @@ sc.onerror=function(){if(settled){return;}settled=true;clearTimeout(timer);clean
 sc.src="https://qt.gtimg.cn/q="+sym+"&_t="+new Date().getTime();
 document.body.appendChild(sc);
 }
+function stockEmBars(j){
+var ks=(j&&j.data&&j.data.klines)||[];
+var bars=[];
+for(var b=0;b<ks.length;b++){var p=ks[b].split(",");bars.push({d:p[0],o:parseFloat(p[1]),c:parseFloat(p[2]),h:parseFloat(p[3]),l:parseFloat(p[4]),v:parseFloat(p[5])});}
+return bars;
+}
+function stockTxBars(j,code){
+var dd=(j&&j.data&&j.data[prefix(code)+code])||{};
+var arr=dd.qfqday||dd.day||[];
+var tb=[];
+for(var b2=0;b2<arr.length;b2++){var p2=arr[b2];tb.push({d:p2[0],o:parseFloat(p2[1]),c:parseFloat(p2[2]),h:parseFloat(p2[3]),l:parseFloat(p2[4]),v:parseFloat(p2[5])});}
+return tb;
+}
+function stockSrow(k,max,v,small){return '<div class="frow"><span class="fk">'+k+'</span><div class="bar fp"><i style="width:'+(max?Math.max(0,Math.min(100,v/max*100)):0)+'%"></i></div><span class="fv">'+f2(v)+' / '+max+(small?('<small>'+small+'</small>'):"")+'</span></div>';}
 function stockQuoteDone(q,code){
 stockSetState(q?"行情已到 · 拉 K 线…":"行情未到 · 拉 K 线…");
 stockLog("行情"+(q?("已到 · "+(q.name||"")+" "+f2(q.price)):"未到")+" · 开始拉腾讯 K 线");
-fetchJSON("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+prefix(code)+code+",day,,,200,qfq",12000).then(function(j){return txBars(j,{code:code});}).catch(function(err){stockLog("腾讯 K 线失败 · "+((err&&err.message)||err));return [];}).then(function(tb){
+fetchJSON("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+prefix(code)+code+",day,,,200,qfq",12000).then(function(j){return stockTxBars(j,code);}).catch(function(err){stockLog("腾讯 K 线失败 · "+((err&&err.message)||err));return [];}).then(function(tb){
 if(tb.length>=65){stockLog("腾讯 K 线 "+tb.length+" 根 · 渲染中");stockRenderSafe(q,code,tb);return;}
 stockLog("腾讯 K 线 "+tb.length+" 根 · 不足 65 · 换东方财富备用源");
 stockSetState("腾讯 K 线不足 · 换东方财富备用源…");
-fetchJSON(klineUrl(code,200),10000).then(emBars).catch(function(err){stockLog("东方财富 K 线失败 · "+((err&&err.message)||err));return [];}).then(function(bars){
+fetchJSON(klineUrl(code,200),10000).then(stockEmBars).catch(function(err){stockLog("东方财富 K 线失败 · "+((err&&err.message)||err));return [];}).then(function(bars){
 stockLog("东方财富 K 线 "+bars.length+" 根 · 渲染中");
 stockRenderSafe(q,code,bars);
 });
@@ -1981,7 +2021,7 @@ else{html+='<div class="hc-verdict" style="margin-top:8px"><span class="hv-chip 
 html+='<div class="sk-sec">六套战法命中</div>';
 if(res&&res.hits.length){for(var hh=0;hh<res.hits.length;hh++){var sn=stratName(res.hits[hh].key);html+='<div class="sk-hit"><span class="hit '+sn.cls+'">'+sn.name+'</span><span class="sk-basis">'+res.hits[hh].basis+'</span></div>';}}
 else{html+='<div class="empty-state">未命中任何战法</div>';}
-if(res){html+='<div class="sk-sec">因子拆分</div><div class="f-rows">'+srow("资金",40,res.scores.capital)+srow("日周月",25,res.scores.dwm)+srow("题材",20,res.scores.theme," · 中性计分")+srow("形态",10,res.scores.form)+srow("均线",5,res.scores.ma)+'</div><div class="f-total"><span class="tl">总分</span><span class="tv">'+f2(res.total)+'</span><span class="tn">满分 100 · 与持仓同一套模型</span></div>';}
+if(res){html+='<div class="sk-sec">因子拆分</div><div class="f-rows">'+stockSrow("资金",40,res.scores.capital)+stockSrow("日周月",25,res.scores.dwm)+stockSrow("题材",20,res.scores.theme," · 中性计分")+stockSrow("形态",10,res.scores.form)+stockSrow("均线",5,res.scores.ma)+'</div><div class="f-total"><span class="tl">总分</span><span class="tv">'+f2(res.total)+'</span><span class="tn">满分 100 · 与持仓同一套模型</span></div>';}
 html+='<div class="sk-meta" style="margin-top:8px">MA5 '+(ma5!==null?f2(ma5):"—")+' · MA10 '+(ma10!==null?f2(ma10):"—")+' · MA20 '+(ma20!==null?f2(ma20):"—")+' · MA60 '+(ma60!==null?f2(ma60):"—")+'</div>';
 var hold=null;for(var hi=0;hi<HOLDINGS.length;hi++){if(HOLDINGS[hi].code===code){hold=HOLDINGS[hi];break;}}
 if(hold&&hold.shares){var fpl=(q.price-hold.cost)*hold.shares;var dpl=(q.price-prevClose)*hold.shares;html+='<div class="sk-meta">持仓 '+hold.shares.toLocaleString("en-US")+' 股 · 成本 '+f2(hold.cost)+' · 浮亏 '+fmtMoney(fpl)+' · 今日 '+fmtMoney(dpl)+'</div>';}
