@@ -924,10 +924,10 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 #gate button{width:100%;margin-top:10px;background:#2ee6a8;color:#04241a;border:none;border-radius:9px;padding:11px 0;font-size:15px;font-weight:700}
 #gate .gerr{color:#ff4d6d;font-size:12px;min-height:16px;margin-top:8px}
 </style>
-<div id="gate"><div class="gbox"><h2>盯盘指挥台 · 朋友版</h2><p>请输入你的专属密码<br>密码由分享者单独发放，一人一码</p><input id="gatePw" type="password" autocomplete="off" placeholder="专属密码"><button id="gateBtn">进入</button><div class="gerr" id="gateErr"></div></div></div>
+<div id="gate"><div class="gbox"><h2>盯盘指挥台 · 朋友版</h2><p>请输入你的专属密码<br>密码由分享者发放</p><input id="gatePw" type="password" autocomplete="off" placeholder="专属密码"><button id="gateBtn">进入</button><div class="gerr" id="gateErr"></div></div></div>
 <script>
 (function(){
-var HASHES=["b148672e11f0bbd967cfc66bec7a493d42f064f2b908494473b4065811763d8b","8ca961b3589bc409579435d7859ce067012503d1b1df3a7bc8ff491c5a772a50","84491d3ef2ebbd416d826042560d775c4436c8fe209e3cc4530b6be62807568d","8d1bbf6e1f401cf127d137028576b2d9349c244120a6ed376525c62297f86426","c73d9bcb2b21f662ce79c52d3b9c7b19dda1c68bbe89e7b247a0f808dc61e720"];
+var HASHES=["9e1d5c02a96b44e015179d00923488950604ccd1f6e42f910dc3933c79f93c25"];
 var g=document.getElementById("gate");
 function openGate(){if(g&&g.parentNode){g.parentNode.removeChild(g);}}
 try{if(HASHES.indexOf(localStorage.getItem("friendGate")||"")>=0){openGate();return;}}catch(e){}
