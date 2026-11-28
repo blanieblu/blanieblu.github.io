@@ -679,6 +679,36 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 .act-more{color:var(--ink3);font-size:9.5px}
 .hr-l3{white-space:normal;overflow:visible;text-overflow:clip}
 }
+
+/* 个股分析页签（2026-11-28：与 App 同步新增） */
+.stock-search{display:flex;gap:8px;margin-top:2px}
+.stock-search input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:13px;padding:9px 10px;outline:none}
+.stock-search input:focus{border-color:var(--blue)}
+#stockResults{margin-top:4px}
+.sr-item{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.sr-item .sr-code{font-family:var(--mono);color:var(--ink3);font-size:11.5px}
+.sr-item .sr-py{color:var(--ink3);font-size:11px}
+.sr-item .sr-go{color:var(--blue);font-size:12px}
+.stock-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.stock-quick .qcap{font-size:11px;color:var(--ink3)}
+.qchip{background:var(--panel2);border:1px solid var(--line);color:var(--ink2);border-radius:999px;padding:5px 10px;font-size:11.5px;cursor:pointer}
+.sk-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sk-name{font-size:17px;font-weight:800}
+.sk-code{font-family:var(--mono);color:var(--ink3);font-size:12px}
+.sk-price{font-family:var(--mono);font-size:20px;font-weight:800}
+.sk-price small{font-size:12.5px}
+.sk-meta{font-size:11.5px;color:var(--ink3);margin-top:5px;line-height:1.7}
+.sk-levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.sk-lv{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;display:flex;flex-direction:column;gap:1px}
+.sk-lv .k{font-size:10.5px;color:var(--ink3)}
+.sk-lv b{font-family:var(--mono);font-size:16px}
+.sk-lv .sk-st{font-size:11px;font-weight:700}
+.sk-lv .sk-st.sell{color:var(--red2)}
+.sk-lv .sk-st.buy{color:var(--green)}
+.sk-lv .sk-note{font-size:10px;color:var(--ink3)}
+.sk-sec{font-size:12px;font-weight:700;color:var(--ink2);margin:12px 0 4px}
+.sk-hit{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed rgba(27,39,66,.7);font-size:11.5px}
+.sk-hit .sk-basis{color:var(--ink2);line-height:1.55}
 </style>
 </head>
 <body>
@@ -711,6 +741,7 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 <nav class="tabbar" role="tablist" aria-label="指挥台视图切换">
 <button class="tab-btn" id="tab-t" role="tab" aria-selected="true" aria-controls="panel-t" data-tab="t"><span class="tb-dot"></span>持仓做T<span class="tb-sub">HOLDINGS · T</span></button>
 <button class="tab-btn" id="tab-scan" role="tab" aria-selected="false" aria-controls="panel-scan" data-tab="scan" tabindex="-1"><span class="tb-dot"></span>战法扫描<span class="tb-sub">STRATEGY SCAN</span></button>
+<button class="tab-btn" id="tab-stock" role="tab" aria-selected="false" aria-controls="panel-stock" data-tab="stock" tabindex="-1"><span class="tb-dot"></span>个股分析<span class="tb-sub">STOCK ANALYSIS</span></button>
 </nav>
 
 <div id="panel-t" role="tabpanel" aria-labelledby="tab-t">
@@ -989,11 +1020,38 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 
 </div><!-- /panel-scan -->
 
+<div id="panel-stock" role="tabpanel" aria-labelledby="tab-stock" hidden>
+
+<!-- STOCK SEARCH -->
+<section class="card">
+<p class="card-title"><span>个股分析 · 全市场搜索</span><span id="stockState">与持仓同一套分析模型</span></p>
+<div class="stock-search">
+<input id="stockInput" type="text" placeholder="输入代码 / 名称 / 拼音首字母，如 600519、茅台、gzmt" autocomplete="off">
+<button class="btn" id="btnStockSearch" type="button">分析</button>
+</div>
+<div id="stockResults"></div>
+<div class="stock-quick" id="stockQuick"></div>
+</section>
+
+<!-- STOCK RESULT -->
+<section class="card" id="stockCard" style="margin-top:12px">
+<p class="card-title"><span id="stockTitle">单只股票分析</span><span><span id="stockTime"></span> <button class="btn" id="btnStockRefresh" type="button">刷新</button></span></p>
+<div id="stockBody"><div class="empty-state">搜索任意 A 股 · 展示现价、卖点 / 买点参考、六套战法命中、因子打分与判定（与持仓同一套规则）</div></div>
+</section>
+
+<footer>
+<span class="warn">真实行情输出 · 全市场个股 · 非投资建议</span>
+<div>行情由页面直接调取公开接口（腾讯行情 / 东方财富）· 搜索走腾讯 smartbox · 只保留 A 股结果 · 非投资建议</div>
+<div>理财有风险，投资需谨慎</div>
+</footer>
+
+</div><!-- /panel-stock -->
+
 </div>
 <script>
 (function(){
 var tabs=[].slice.call(document.querySelectorAll('.tab-btn'));
-var panels={t:document.getElementById('panel-t'),scan:document.getElementById('panel-scan')};
+var panels={t:document.getElementById('panel-t'),scan:document.getElementById('panel-scan'),stock:document.getElementById('panel-stock')};
 var scanStarted=false;
 function select(tab,focus){
 tabs.forEach(function(t){
@@ -1007,7 +1065,7 @@ if(focus){tab.focus();}
 window.scrollTo(0,0);
 if(tab.getAttribute('data-tab')==='scan'&&!scanStarted){scanStarted=true;if(window.__startScan){window.__startScan();}}
 var pill=document.getElementById('qPill');
-if(pill){pill.textContent=(tab.getAttribute('data-tab')==='scan')?'6 套战法 · 因子打分满分 100 · 总分 ≥60 出信号':'持仓做T · 只做T不换票';}
+if(pill){var dt=tab.getAttribute('data-tab');pill.textContent=(dt==='scan')?'6 套战法 · 因子打分满分 100 · 总分 ≥60 出信号':((dt==='stock')?'个股分析 · 全市场搜索 · 与持仓同一套模型':'持仓做T · 只做T不换票');}
 }
 tabs.forEach(function(tab,i){
 tab.addEventListener('click',function(){select(tab,false);});
@@ -1801,9 +1859,124 @@ for(var j=0;j<R.tomorrow.length;j++){var t2=R.tomorrow[j];th+='<div class="tomo-
 var tomoEl=$("rTomo"); if(tomoEl){tomoEl.innerHTML=th;}
 }
 
+/* ============ 个股分析（全市场搜索 · 与 App 同一方式） ============ */
+var stockCur=null;
+function stockSetState(t){var el=$("stockState");if(el){el.textContent=t;}}
+function stockQuickRender(){
+var qh="";
+for(var i=0;i<HOLDINGS.length;i++){qh+='<button class="qchip" type="button" data-code="'+HOLDINGS[i].code+'">'+HOLDINGS[i].name+'</button>';}
+$("stockQuick").innerHTML='<span class="qcap">持仓快查</span>'+qh;
+var chips=$("stockQuick").querySelectorAll(".qchip");
+for(var j=0;j<chips.length;j++){chips[j].addEventListener("click",function(){stockAnalyze(this.getAttribute("data-code"),null);});}
+}
+function stockSearch(){
+var kw=$("stockInput").value.replace(/\s+/g,"");
+if(!kw){return;}
+if(/^\d{6}$/.test(kw)){$("stockResults").innerHTML="";stockAnalyze(kw,null);return;}
+stockSetState("搜索中…");
+var sc=document.createElement("script");
+sc.charset="gbk";
+var settled=false;
+var timer=setTimeout(function(){if(!settled){settled=true;cleanup();stockSetState("搜索超时 · 可直接输入 6 位代码");}},10000);
+function cleanup(){if(sc.parentNode){sc.parentNode.removeChild(sc);}}
+sc.onload=function(){if(settled){return;}settled=true;clearTimeout(timer);cleanup();stockShowResults();};
+sc.onerror=function(){if(settled){return;}settled=true;clearTimeout(timer);cleanup();stockSetState("搜索失败 · 可直接输入 6 位代码");};
+sc.src="https://smartbox.gtimg.cn/s3/?q="+encodeURIComponent(kw)+"&t=all&_t="+new Date().getTime();
+document.body.appendChild(sc);
+}
+function stockShowResults(){
+var hint=(typeof window.v_hint==="string")?window.v_hint:"";
+var parts=hint?hint.split("^"):[];
+var rows=[];
+for(var i=0;i<parts.length;i++){
+var f=parts[i].split("~");
+if(f.length>=5&&f[4].indexOf("GP-A")>=0){rows.push({code:f[1],py:f[2],name:f[3]});}
+}
+if(!rows.length){$("stockResults").innerHTML='<div class="empty-state">没找到 A 股结果 · 换个关键词，或直接输入 6 位代码</div>';stockSetState("无结果");return;}
+var rh="";
+for(var j=0;j<Math.min(rows.length,8);j++){rh+='<div class="sr-item" data-code="'+rows[j].code+'" data-name="'+rows[j].name+'"><b>'+rows[j].name+'</b><span class="sr-code">'+rows[j].code+'</span><span class="sr-py">'+rows[j].py+'</span><span class="sp"></span><span class="sr-go">分析 ›</span></div>';}
+$("stockResults").innerHTML=rh;
+stockSetState(rows.length+" 个结果 · 点一只看分析");
+var items=$("stockResults").querySelectorAll(".sr-item");
+for(var k=0;k<items.length;k++){items[k].addEventListener("click",function(){stockAnalyze(this.getAttribute("data-code"),this.getAttribute("data-name"));});}
+}
+function stockAnalyze(code,nameHint){
+stockCur={code:code,name:nameHint||""};
+$("stockResults").innerHTML="";
+$("stockTitle").textContent="单只股票分析 · "+(nameHint?(nameHint+" "):"")+code;
+$("stockBody").innerHTML='<div class="empty-state">正在拉取行情与 K 线…</div>';
+stockSetState("分析中…");
+var sym=prefix(code)+code;
+var sc=document.createElement("script");
+sc.charset="gbk";
+var settled=false;
+var timer=setTimeout(function(){if(!settled){settled=true;cleanup();stockQuoteDone(null,code);}},10000);
+function cleanup(){if(sc.parentNode){sc.parentNode.removeChild(sc);}}
+sc.onload=function(){if(settled){return;}settled=true;clearTimeout(timer);cleanup();
+var raw=window["v_"+sym];var q=null;
+if(typeof raw==="string"&&raw){var f=raw.split("~");if(f.length>=35){q={name:f[1]||nameHint||"",price:parseFloat(f[3]),prevClose:parseFloat(f[4]),open:parseFloat(f[5]),high:parseFloat(f[33]),low:parseFloat(f[34]),pct:parseFloat(f[32]),ts:f[30]||""};}}
+stockQuoteDone(q,code);
+};
+sc.onerror=function(){if(settled){return;}settled=true;clearTimeout(timer);cleanup();stockQuoteDone(null,code);};
+sc.src="https://qt.gtimg.cn/q="+sym+"&_t="+new Date().getTime();
+document.body.appendChild(sc);
+}
+function stockQuoteDone(q,code){
+fetchJSON(klineUrl(code,200),10000).then(emBars).catch(function(){return [];}).then(function(bars){
+if(bars.length>=65){stockRender(q,code,bars);return;}
+fetchJSON("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+prefix(code)+code+",day,,,200,qfq",12000).then(function(j){return txBars(j,{code:code});}).catch(function(){return [];}).then(function(tb){
+stockRender(q,code,tb);
+});
+});
+}
+function stockRender(q,code,bars){
+if(!bars||bars.length<65||!q||!(q.price>0)){
+$("stockBody").innerHTML='<div class="empty-state">数据不足或行情获取失败 · 换一只试试，或稍后点刷新重试</div>';
+stockSetState("数据不足");return;
+}
+var name=q.name||stockCur.name||code;
+var n=bars.length,last=bars[n-1];
+var qdate=(q.ts&&q.ts.length>=8)?(q.ts.substring(0,4)+"-"+q.ts.substring(4,6)+"-"+q.ts.substring(6,8)):"";
+var prevBar=null;
+for(var i=n-1;i>=0;i--){if(!qdate||bars[i].d<qdate){prevBar=bars[i];break;}}
+if(!prevBar&&n>=2){prevBar=bars[n-2];}
+var prevClose=(q.prevClose>0)?q.prevClose:(prevBar?prevBar.c:last.c);
+var prevLow=prevBar?prevBar.l:null;
+var sell=prevClose*1.025;
+var buy=(prevLow!==null&&prevLow>0)?prevLow*1.005:null;
+var st={code:code,name:name,pct:q.pct,turnover:last.v*100*last.c,rank:undefined};
+var res=analyze(st,bars);
+var v=res?verdictOf(bars,res):null;
+var closes=[];for(var k=0;k<n;k++){closes.push(bars[k].c);}
+var ma5=maAt(closes,5,n-1),ma10=maAt(closes,10,n-1),ma20=maAt(closes,20,n-1),ma60=maAt(closes,60,n-1);
+var html="";
+html+='<div class="sk-head"><div><span class="sk-name">'+name+'</span> <span class="sk-code">'+code+'</span></div><div class="sk-price '+(q.pct>=0?"r":"g")+'">'+f2(q.price)+' <small>'+(q.pct>=0?"+":"")+f2(q.pct)+'%</small></div></div>';
+html+='<div class="sk-meta">高 '+f2(q.high)+' · 低 '+f2(q.low)+' · 昨收 '+f2(prevClose)+' · 昨低 '+(prevLow!==null?f2(prevLow):"—")+' · 量比 '+(res?f2(res.vr):"—")+' · 数据时间 '+(q.ts?(q.ts.substring(8,10)+":"+q.ts.substring(10,12)+":"+q.ts.substring(12,14)):"—")+'</div>';
+var sellTxt=(q.price>=sell)?("已过 +"+f2((q.price-sell)/sell*100)+"%"):("还差 "+f2((sell-q.price)/q.price*100)+"%");
+var buyTxt=buy?((q.low<=buy?"今日已触及":("距 "+f2((q.price-buy)/q.price*100)+"%"))):"—";
+html+='<div class="sk-levels"><div class="sk-lv"><span class="k">卖点参考</span><b>'+f2(sell)+'</b><span class="sk-st sell">'+sellTxt+'</span><span class="sk-note">昨收 ×1.025</span></div><div class="sk-lv"><span class="k">买点参考</span><b>'+(buy?f2(buy):"—")+'</b><span class="sk-st buy">'+buyTxt+'</span><span class="sk-note">昨低 ×1.005</span></div></div>';
+if(v){html+='<div class="hc-verdict" style="margin-top:8px"><span class="hv-chip '+v.cls+'">'+v.type+'</span><span>战法 <b>'+v.strat+'</b></span><span>总分 <b>'+f2(v.total)+'</b></span><span class="hv-basis">'+v.basis+'</span></div>';}
+else{html+='<div class="hc-verdict" style="margin-top:8px"><span class="hv-chip hv-no">判定</span><span>数据不足 · 不硬判</span></div>';}
+html+='<div class="sk-sec">六套战法命中</div>';
+if(res&&res.hits.length){for(var hh=0;hh<res.hits.length;hh++){var sn=stratName(res.hits[hh].key);html+='<div class="sk-hit"><span class="hit '+sn.cls+'">'+sn.name+'</span><span class="sk-basis">'+res.hits[hh].basis+'</span></div>';}}
+else{html+='<div class="empty-state">未命中任何战法</div>';}
+if(res){html+='<div class="sk-sec">因子拆分</div><div class="f-rows">'+srow("资金",40,res.scores.capital)+srow("日周月",25,res.scores.dwm)+srow("题材",20,res.scores.theme," · 中性计分")+srow("形态",10,res.scores.form)+srow("均线",5,res.scores.ma)+'</div><div class="f-total"><span class="tl">总分</span><span class="tv">'+f2(res.total)+'</span><span class="tn">满分 100 · 与持仓同一套模型</span></div>';}
+html+='<div class="sk-meta" style="margin-top:8px">MA5 '+(ma5!==null?f2(ma5):"—")+' · MA10 '+(ma10!==null?f2(ma10):"—")+' · MA20 '+(ma20!==null?f2(ma20):"—")+' · MA60 '+(ma60!==null?f2(ma60):"—")+'</div>';
+var hold=null;for(var hi=0;hi<HOLDINGS.length;hi++){if(HOLDINGS[hi].code===code){hold=HOLDINGS[hi];break;}}
+if(hold&&hold.shares){var fpl=(q.price-hold.cost)*hold.shares;var dpl=(q.price-prevClose)*hold.shares;html+='<div class="sk-meta">持仓 '+hold.shares.toLocaleString("en-US")+' 股 · 成本 '+f2(hold.cost)+' · 浮亏 '+fmtMoney(fpl)+' · 今日 '+fmtMoney(dpl)+'</div>';}
+$("stockBody").innerHTML=html;
+$("stockTime").textContent=nowHMS()+" 更新";
+stockSetState("已分析 · "+name);
+}
+
 /* ============ WIRING ============ */
 $("btnRefresh").addEventListener("click",function(){loadQuotes();});
 $("btnScan").addEventListener("click",function(){runScan();});
+$("btnStockSearch").addEventListener("click",function(){stockSearch();});
+$("stockInput").addEventListener("keydown",function(e){if(e.key==="Enter"){stockSearch();}});
+$("btnStockRefresh").addEventListener("click",function(){if(stockCur){stockAnalyze(stockCur.code,stockCur.name);}});
+stockQuickRender();
+setInterval(function(){if(stockCur&&!$("panel-stock").hidden){stockAnalyze(stockCur.code,stockCur.name);}},60000);
 window.__startScan=function(){runScan();};
 renderReview();
 loadQuotes();
