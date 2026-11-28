@@ -443,6 +443,110 @@ body{overflow-x:clip}
 #stratCol .mod-body{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:5px}
 #stratCol .mod-body p{margin:0}
 }
+
+/* 改版2（2026-11-28 用户指定）：按 iPhone 16 Pro Max（440pt 宽）做参考图式左右分栏密集布局——左栏模块、右栏流程/因子/战绩/事件，字体缩小、间距压缩，一屏尽量多装 */
+.hrow{display:block;padding:7px 9px}
+.hrow.trig-sell{background:rgba(255,77,109,.07);border-color:rgba(255,77,109,.45)}
+.hrow.trig-buy{background:rgba(46,230,168,.06);border-color:rgba(46,230,168,.4)}
+.hr-l1{display:flex;align-items:center;gap:7px}
+.hr-l1 .hr-price{margin-left:auto}
+.hr-l2{font-size:10px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-l3{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;font-size:10.5px;color:var(--ink2);margin-top:3px}
+.hr-l3 b{font-family:var(--mono);color:var(--ink)}
+.hr-l3 .d-sell{color:var(--red2);font-weight:700}
+.hr-l3 .d-buy{color:var(--green);font-weight:700}
+.hr-l3 .hr-verdict{margin-left:auto}
+.hrow .st{font-size:9.5px;padding:0 5px}
+@media(max-width:560px){
+.wrap{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+.banner{padding:8px 10px}
+.h-mid .num{font-size:22px}
+.tab-btn{min-height:34px;font-size:12.5px;padding:6px 10px}
+.card{padding:8px}
+.card-title{font-size:11px;margin:0 0 6px}
+#panel-t{display:grid;grid-template-columns:166px minmax(0,1fr);gap:6px;grid-template-areas:"act act" "strip flow" "strip factor" "strip stats" "strip events" "hold hold" "review tomo" "log log" "foot foot";align-items:start}
+#actionCard{grid-area:act;margin-top:6px}
+.mods-strip{grid-area:strip;margin-top:0;padding:3px 7px}
+#liveFlowCard{grid-area:flow;margin-top:0!important}
+.holdings{grid-area:hold;margin-top:2px}
+#panel-t .trio{display:contents}
+#panel-t .split{display:contents}
+#panel-t .trio>section:nth-child(1){grid-area:stats}
+#panel-t .trio>section:nth-child(2){grid-area:events}
+#panel-t .trio>section:nth-child(3){grid-area:review}
+#panel-t .trio>section:nth-child(4){grid-area:tomo}
+#panel-t .split>section:nth-child(1){grid-area:factor}
+#panel-t .split>section:nth-child(2){grid-area:log}
+#panel-t footer{grid-area:foot}
+#actionBody{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.act-item{font-size:10.5px;padding:4px 0;gap:5px}
+.act-tag{font-size:9.5px;padding:0 5px}
+.act-none{grid-column:1/-1}
+.mod-row{flex-wrap:wrap;padding:6px 0;gap:4px 6px}
+.mod-row .glyph{width:20px;height:20px;font-size:11px;border-radius:5px}
+.mr-top b{font-size:11.5px}
+.mods-strip .badge{font-size:9px;padding:0 4px}
+.mr-line{font-size:9.5px;line-height:1.4;margin-top:0}
+.mr-count{width:100%;font-size:9.5px}
+.mr-bar{height:3px;margin-top:3px}
+.chips{grid-template-columns:repeat(2,1fr);gap:5px}
+.chip{padding:5px 7px}
+.chip .ct{font-size:11px}
+.chip .cs{font-size:9.5px}
+.flow{margin:8px 0 0}
+.node .circ{width:29px;height:29px;font-size:11.5px;border-width:1.5px}
+.node::before{top:14px}
+.node .nn{font-size:9px;margin-top:4px}
+.node .ns{font-size:8.5px}
+.stat-boxes{grid-template-columns:repeat(2,1fr);gap:5px;margin-top:8px}
+.sbox{padding:5px 7px}
+.sbox .k{font-size:9.5px}
+.sbox .v{font-size:15px}
+.sbox .s{font-size:9px}
+.f-head .stk{font-size:14px}
+.f-rows{gap:6px;margin-top:7px}
+.frow{grid-template-columns:44px 1fr 60px;gap:6px}
+.frow .fk{font-size:10px}
+.frow .fv{font-size:9.5px}
+.f-total{margin-top:8px;padding-top:8px;gap:8px}
+.f-total .tv{font-size:15px}
+.f-total .tn{font-size:10px}
+.score-grid{grid-template-columns:1fr;gap:6px}
+.score-grid svg{width:100%;height:auto}
+.sc-row{font-size:10.5px;padding:2px 0}
+.sc-note{font-size:10px}
+#eventLog{max-height:212px;overflow:hidden}
+.event{gap:6px;padding:5px 0}
+.event .et{min-width:29px;font-size:9.5px}
+.hit{font-size:9px;padding:0 4px}
+.event .em .t1{font-size:11px}
+.event .em .t2{font-size:9.5px;line-height:1.4}
+.event .ep{font-size:11.5px}
+.hold-grid{gap:5px}
+#buyNote{font-size:9.5px!important}
+.tomo-grid{grid-template-columns:1fr;gap:5px}
+.tomo-item{padding:6px 7px}
+.tomo-item .tk{font-size:10.5px}
+.tomo-item .tv2{font-size:10px;line-height:1.45}
+.log{font-size:9.5px;line-height:1.7;max-height:100px;overflow:hidden}
+.log-title{font-size:10.5px;margin-bottom:5px}
+#panel-scan{display:grid;grid-template-columns:166px minmax(0,1fr);gap:6px;grid-template-areas:"stats stats" "strat flow" "strat factor" "strat events" "pool pool" "slog slog";align-items:start}
+#panel-scan>section:nth-of-type(1){grid-area:stats;margin-top:6px}
+#stratCol{grid-area:strat;margin-top:0;gap:6px}
+#panel-scan>section:nth-of-type(2){grid-area:flow;margin-top:0!important}
+#panel-scan>section:nth-of-type(3){grid-area:factor;margin-top:0!important}
+#panel-scan>section:nth-of-type(4){grid-area:events;margin-top:0!important}
+#panel-scan>section:nth-of-type(5){grid-area:pool;margin-top:0!important}
+#panel-scan>section:nth-of-type(6){grid-area:slog;margin-top:0!important}
+#stratCol .card{padding:7px 8px}
+#stratCol .glyph{width:20px;height:20px;font-size:11px;border-radius:5px}
+#stratCol .mod-head h3{font-size:11.5px}
+#stratCol .mod-body{font-size:9.5px;line-height:1.4}
+#stratCol .mod-foot{margin-top:5px}
+#stratCol .done{font-size:9.5px}
+.pool-row{font-size:10.5px;padding:4px 0}
+.scan-status-row{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -1023,13 +1127,12 @@ else if(buyTrig){rank=2;distKey=0;}
 else if(distSell<=1.5){rank=3;distKey=distSell;}
 else if(nearBuy){rank=4;distKey=distBuy;}
 else{distKey=Math.min(distSell,(distBuy!==null?distBuy:999));}
-var quiet=(rank===5&&distSell>3&&(distBuy===null||distBuy>3));
+var quiet=true; /* 改版2（2026-11-28）：全部持仓统一紧凑行，配合左右分栏密集布局 */
 if(quiet){
-cardHtml='<div class="hrow">'
-+'<div class="hr-name"><span class="hc-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span></div>'
-+'<div class="hr-price"><span class="p">'+f2(q.price)+'</span><span class="'+(q.pct>=0?"chg-up":"chg-down")+'">'+(q.pct>=0?"+":"")+f2(q.pct)+'%</span></div>'
-+'<div class="hr-pts"><span>卖点 <b>'+f2(sell)+'</b> 还差 '+f2(distSell)+'%</span><span>买点 <b>'+(buy!==null?f2(buy):"计算中")+'</b>'+(distBuy!==null?(' 距 '+f2(distBuy)+'%'):"")+'</span></div>'
-+'<div class="hr-verdict">'+verdictChip(h.code)+'</div>'
+cardHtml='<div class="hrow '+rowCls+'">'
++'<div class="hr-l1"><span class="hc-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span><span class="st '+stCls+'">'+status+'</span><span class="hr-price"><span class="p">'+f2(q.price)+'</span><span class="'+(q.pct>=0?"chg-up":"chg-down")+'">'+(zt?'<span class="zt">涨停</span>':"")+(q.pct>=0?"+":"")+f2(q.pct)+'%</span></span></div>'
++'<div class="hr-l2">'+(h.shares?h.shares.toLocaleString("en-US")+" 股":"股数未记录")+' · 成本 '+(h.cost?f2(h.cost)+" 元":"未记录")+' · 浮亏 '+(floatPL!==null?fmtMoney(floatPL):"未记录")+' · 今日盈亏 '+(dayPL!==null?fmtMoney(dayPL):"未记录")+'</div>'
++'<div class="hr-l3"><span>卖点 <b>'+f2(sell)+'</b> <span class="d-sell">'+(sellTrig?("已过 +"+f2((q.price-sell)/sell*100)+"%"):("还差 "+f2(distSell)+"%"))+'</span></span><span>买点 <b>'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber)">估算</span>':"")):"计算中")+'</b>'+(distBuy!==null?(' <span class="d-buy">'+(buyTrig?"已触及":("距 "+f2(distBuy)+"%"))+'</span>'):"")+'</span><span class="hr-verdict">'+verdictChip(h.code)+'</span></div>'
 +'</div>';
 }
 entries.push({rank:rank,dist:distKey,html:cardHtml});
@@ -1037,11 +1140,11 @@ chips.push({name:h.name,pct:q.pct,zt:zt,price:q.price});
 if(sellTrig){events.push({t:timeHM,cls:"",label:"命中",title:h.name+" · 冲高卖出",basis:"依据 · 现价 "+f2(q.price)+" 过卖点 "+f2(sell)+"（昨收 "+f2(q.prevClose)+" ×1.025）",pct:q.pct});}
 if(broken){events.push({t:timeHM,cls:"purple",label:"不接",title:h.name+" · 破位不接",basis:"依据 · 现价 "+f2(q.price)+" 跌破昨低 "+f2(pl.low)+" · 按规则不接",pct:q.pct});}
 else if(buyTrig){events.push({t:timeHM,cls:"green",label:"接回",title:h.name+" · 回落接回",basis:"依据 · 现价 "+f2(q.price)+" 触买点 "+f2(buy)+(buyEst?"（昨收×0.97 估算）":"（昨低 "+f2(pl.low)+" ×1.005）")+" · 未破昨低",pct:q.pct});}
-if(sellTrig){acts.push({cls:"sell",tag:"卖",txt:'<b>'+h.name+'</b> 已过卖点 '+f2(sell)+' · 现价 '+f2(q.price)});}
-if(broken){acts.push({cls:"brk",tag:"破位",txt:'<b>'+h.name+'</b> 跌破昨低 '+f2(pl.low)+' · 不接'});}
-else if(buyTrig){acts.push({cls:"buy",tag:"接",txt:'<b>'+h.name+'</b> 触及买点 '+f2(buy)+' · 现价 '+f2(q.price)});}
-if(!sellTrig&&distSell<=1.5){acts.push({cls:"near",tag:"近卖点",txt:'<b>'+h.name+'</b> 距卖点还差 '+f2(distSell)+'%'});}
-if(nearBuy){acts.push({cls:"near",tag:"近买点",txt:'<b>'+h.name+'</b> 距买点 '+f2(distBuy)+'% · 到位可接'});}
+if(sellTrig){acts.push({cls:"sell",tag:"卖",txt:'<b>'+h.name+'</b> · '+f2(q.price)});}
+if(broken){acts.push({cls:"brk",tag:"破位",txt:'<b>'+h.name+'</b> · '+f2(q.price)});}
+else if(buyTrig){acts.push({cls:"buy",tag:"接",txt:'<b>'+h.name+'</b> · '+f2(q.price)});}
+if(!sellTrig&&distSell<=1.5){acts.push({cls:"near",tag:"近卖点",txt:'<b>'+h.name+'</b> · 距 '+f2(distSell)+'%'});}
+if(nearBuy){acts.push({cls:"near",tag:"近买点",txt:'<b>'+h.name+'</b> · 距 '+f2(distBuy)+'%'});}
 }
 /* banner */
 var dWan=delta/10000;
