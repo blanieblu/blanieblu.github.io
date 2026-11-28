@@ -781,6 +781,17 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 #actionCard{display:none!important}
 #panel-t>.trio>section,#panel-t>.split>section,#panel-scan>.split>section,#panel-scan>section{width:100%!important;max-width:none!important}
 }
+
+/* 改版10（2026-11-28：持仓判定筛选 + 数据穿透）：持仓卡顶部加筛选钮（全部/波段T/当天T/不动，带计数，刷新后保持）；持仓行、触发事件、扫描信号、强势池行可点，点后直达个股分析详情 */
+.hold-filter{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+.hf-btn{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--ink2);font-family:var(--sans);font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer}
+.hf-btn b{font-family:var(--mono);font-weight:800}
+.hf-btn.on{border-color:var(--green);color:var(--green);background:rgba(46,230,168,.08)}
+.hf-hint{margin-left:auto;font-size:10.5px;color:var(--ink3)}
+.hrow{cursor:pointer}
+.pool-row{cursor:pointer}
+#scanEvents .event{cursor:pointer}
+#eventLog .event{cursor:pointer}
 </style>
 </head>
 <body>
@@ -868,6 +879,7 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 <!-- HOLDINGS -->
 <section class="card holdings">
 <p class="card-title"><span>持仓 · 需要动作的在前</span><span id="holdState">等待行情…</span></p>
+<div class="hold-filter" id="holdFilter"><button type="button" class="hf-btn on" data-f="all">全部 <b id="hfAll">13</b></button><button type="button" class="hf-btn" data-f="wave">波段T <b id="hfWave">0</b></button><button type="button" class="hf-btn" data-f="day">当天T <b id="hfDay">0</b></button><button type="button" class="hf-btn" data-f="hold">不动 <b id="hfHold">0</b></button><span class="hf-hint">点任意持仓行 → 看个股详情</span></div>
 <div id="holdErr"></div>
 <div class="hold-grid" id="holdBody">
 <div class="empty-state">正在拉取行情…</div>
@@ -1392,7 +1404,7 @@ else if(nearBuy){rank=4;distKey=distBuy;}
 else{distKey=Math.min(distSell,(distBuy!==null?distBuy:999));}
 var quiet=true; /* 改版2（2026-11-28）：全部持仓统一紧凑行，配合左右分栏密集布局 */
 if(quiet){
-cardHtml='<div class="hrow '+rowCls+'">'
+cardHtml='<div class="hrow '+rowCls+'" data-code="'+h.code+'" data-v="'+holdVerdictKey(h.code)+'">'
 +'<div class="hr-l1"><span class="hc-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span><span class="st '+stCls+'">'+status+'</span><span class="hr-price"><span class="p">'+f2(q.price)+'</span><span class="'+(q.pct>=0?"chg-up":"chg-down")+'">'+(zt?'<span class="zt">涨停</span>':"")+(q.pct>=0?"+":"")+f2(q.pct)+'%</span></span></div>'
 +'<div class="hr-l2"><span>卖点 <b>'+f2(sell)+'</b> <span class="d-sell">'+(sellTrig?("已过 +"+f2((q.price-sell)/sell*100)+"%"):("还差 "+f2(distSell)+"%"))+'</span></span><span>买点 <b>'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber)">估算</span>':"")):"计算中")+'</b>'+(distBuy!==null?(' <span class="d-buy">'+(buyTrig?"已触及":("距 "+f2(distBuy)+"%"))+'</span>'):"")+'</span><span class="hr-verdict">'+verdictChip(h.code)+'</span></div>'
 +'<div class="hr-l3">高 <b>'+f2(q.high)+'</b> · 低 <b>'+f2(q.low)+'</b> · 昨收 <b>'+f2(q.prevClose)+'</b> · 昨低 <b>'+((pl&&pl.low)?f2(pl.low):"—")+'</b> · '+(h.shares?h.shares.toLocaleString("en-US")+" 股":"股数未记录")+' · 成本 '+(h.cost?f2(h.cost):"未记录")+' · 浮亏 '+(floatPL!==null?fmtMoney(floatPL):"未记录")+' · 今日 '+(dayPL!==null?fmtMoney(dayPL):"未记录")+'</div>'
@@ -1472,7 +1484,7 @@ if(events.length){
 var eh="";
 for(var e=0;e<events.length;e++){
 var ev=events[e];
-eh+='<div class="event"><span class="et">'+ev.t+'</span><span class="hit '+ev.cls+'">'+ev.label+'</span><div class="em"><div class="t1">'+ev.title+'</div><div class="t2">'+ev.basis+'</div></div><span class="ep'+(ev.pct<0?" down":"")+'">'+(ev.pct>=0?"+":"")+f2(ev.pct)+'%</span></div>';
+eh+='<div class="event" data-code="'+(ev.code||"")+'"><span class="et">'+ev.t+'</span><span class="hit '+ev.cls+'">'+ev.label+'</span><div class="em"><div class="t1">'+ev.title+'</div><div class="t2">'+ev.basis+'</div></div><span class="ep'+(ev.pct<0?" down":"")+'">'+(ev.pct>=0?"+":"")+f2(ev.pct)+'%</span></div>';
 }
 $("eventLog").innerHTML=eh;
 $("eventCount").textContent=events.length+" 条触发 · "+timeHM+" 更新";
@@ -1484,6 +1496,7 @@ $("eventCount").textContent="0 条触发 · "+timeHM+" 更新";
 entries.sort(function(a,b){return (a.rank-b.rank)||(a.dist-b.dist);});
 for(var ei=0;ei<entries.length;ei++){cards+=entries[ei].html;}
 $("holdBody").innerHTML=cards;
+applyHoldFilter();
 /* action area · 今日动作 */
 var actOrder={sell:0,brk:1,buy:2,near:3};
 acts.sort(function(a,b){return actOrder[a.cls]-actOrder[b.cls];});
@@ -1667,7 +1680,7 @@ for(var z=0;z<pool.length;z++){if((pool[z].f3||0)>=9.8){ztCount++;}}
 var ph="";
 for(var t=0;t<Math.min(30,pool.length);t++){
 var s=pool[t];
-ph+='<div class="pool-row"><span><span class="pn">'+(s.f14||"")+'</span><span class="pc">'+(s.f12||"")+'</span></span><span class="pv"><span style="color:var(--ink2)">'+f2((s.f2||0))+'</span> · <span style="color:var(--red2)">+'+f2((s.f3||0))+'%</span></span></div>';
+ph+='<div class="pool-row" data-code="'+(s.f12||"")+'"><span><span class="pn">'+(s.f14||"")+'</span><span class="pc">'+(s.f12||"")+'</span></span><span class="pv"><span style="color:var(--ink2)">'+f2((s.f2||0))+'</span> · <span style="color:var(--red2)">+'+f2((s.f3||0))+'%</span></span></div>';
 }
 $("poolBody").innerHTML=ph;
 $("poolState").textContent="东方财富 · "+nowHM()+" 拉取";
@@ -1782,7 +1795,7 @@ var sg=signals[e2];
 var names=[];
 for(var h2=0;h2<sg.hits.length;h2++){names.push(stratName(sg.hits[h2].key).name);}
 var primary=sg.hits[0];
-eh+='<div class="event"><span class="et">'+t+'</span><span class="hit '+stratName(primary.key).cls+'">命中</span><div class="em"><div class="t1">'+sg.name+' <span style="color:var(--ink3);font-size:11px;font-family:var(--mono)">'+sg.code+'</span> · '+names.join(" + ")+'</div><div class="t2">依据 · '+primary.basis+' · 量比 '+f2(sg.vr)+'</div></div><span class="ep score">'+f2(sg.total)+' <small>分</small></span></div>';
+eh+='<div class="event" data-code="'+sg.code+'"><span class="et">'+t+'</span><span class="hit '+stratName(primary.key).cls+'">命中</span><div class="em"><div class="t1">'+sg.name+' <span style="color:var(--ink3);font-size:11px;font-family:var(--mono)">'+sg.code+'</span> · '+names.join(" + ")+'</div><div class="t2">依据 · '+primary.basis+' · 量比 '+f2(sg.vr)+'</div></div><span class="ep score">'+f2(sg.total)+' <small>分</small></span></div>';
 }
 $("scanEvents").innerHTML=eh;
 }else{
@@ -2074,6 +2087,52 @@ $("stockBody").innerHTML=html;
 $("stockTime").textContent=nowHMS()+" 更新";
 stockSetState("已分析 · "+name);
 }
+
+/* ============ 持仓判定筛选 + 数据穿透（2026-11-28） ============ */
+function holdVerdictKey(code){
+var v=HV[code];
+if(!v||v.nodata){return "none";}
+if(v.type==="波段T"){return "wave";}
+if(v.type==="当天T"){return "day";}
+return "hold";
+}
+var holdFilter="all";
+function applyHoldFilter(){
+var rows=document.querySelectorAll("#holdBody .hrow");
+for(var i=0;i<rows.length;i++){rows[i].style.display=(holdFilter==="all"||rows[i].getAttribute("data-v")===holdFilter)?"":"none";}
+var c={wave:0,day:0,hold:0};
+for(var k=0;k<HOLDINGS.length;k++){var key=holdVerdictKey(HOLDINGS[k].code);if(c[key]!==undefined){c[key]++;}}
+if($("hfAll")){$("hfAll").textContent=HOLDINGS.length;$("hfWave").textContent=c.wave;$("hfDay").textContent=c.day;$("hfHold").textContent=c.hold;}
+}
+function drillToStock(code){
+if(!code){return;}
+var tb=document.getElementById("tab-stock");
+if(tb){tb.click();}
+var inp=$("stockInput");
+if(inp){inp.value=code;}
+stockAnalyze(code,null);
+}
+(function(){
+var btns=document.querySelectorAll("#holdFilter .hf-btn");
+for(var b=0;b<btns.length;b++){btns[b].addEventListener("click",function(){
+holdFilter=this.getAttribute("data-f");
+var all=document.querySelectorAll("#holdFilter .hf-btn");
+for(var x=0;x<all.length;x++){all[x].className="hf-btn"+(all[x]===this?" on":"");}
+applyHoldFilter();
+});}
+function drillWire(id){
+var box=$(id);
+if(!box){return;}
+box.addEventListener("click",function(e){
+var t=e.target;
+while(t&&t!==box){if(t.getAttribute&&t.getAttribute("data-code")){drillToStock(t.getAttribute("data-code"));return;}t=t.parentNode;}
+});
+}
+drillWire("holdBody");
+drillWire("eventLog");
+drillWire("scanEvents");
+drillWire("poolBody");
+})();
 
 /* ============ WIRING ============ */
 $("btnRefresh").addEventListener("click",function(){loadQuotes();});
