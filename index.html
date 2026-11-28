@@ -803,6 +803,23 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 .tech-item .tk{font-size:10.5px;color:var(--ink3)}
 .tech-item .tv2{font-size:12.5px;font-weight:700;margin-top:1px}
 .tech-item .tn2{font-size:10.5px;color:var(--ink2);line-height:1.55;margin-top:1px}
+
+/* 改版12（2026-11-28：链接版布局对齐 App 版，V14=改版11 为回退点）：按 App 版区块顺序重排持仓页签——模块卡 → LIVE FLOW（恢复完整节点，撤销改版11 的单侧隐藏）→ 实时触发速览（恢复原今日动作卡并改名，撤销 9.3 隐藏）→ 持仓 → 持仓战法分析·因子拆分 → 今日战绩 → 明日关注 → EVENT 实时 → 复盘记录 → 运行日志 → 页脚；页签改 App 的头部下卡片形态（去吸顶胶囊条、恢复副标题） */
+@media(max-width:560px){
+.flow{display:flex!important}
+#actionCard{display:block!important}
+.tabbar{position:static!important;background:none!important;border-bottom:none!important;padding:4px 0 2px!important;margin-top:8px!important}
+.tab-btn{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:10px!important}
+.tb-sub{display:block!important;font-size:9.5px!important}
+#panel-t>.trio,#panel-t>.split{display:contents!important}
+#panel-t>.split>section:nth-of-type(1){order:5!important}
+#panel-t>.trio>section:nth-of-type(1){order:6!important}
+#panel-t>.trio>section:nth-of-type(4){order:7!important}
+#panel-t>.trio>section:nth-of-type(2){order:8!important}
+#panel-t>.trio>section:nth-of-type(3){order:9!important}
+#panel-t>.split>section:nth-of-type(2){order:10!important}
+#panel-t>footer{order:11!important}
+}
 </style>
 </head>
 <body>
@@ -842,7 +859,7 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 
 <!-- ACTION · 今日动作（手机优先改版 2026-11-28） -->
 <section class="card" id="actionCard">
-<p class="card-title"><span>今日动作 · 先看这里</span><span id="actionState">等待行情…</span></p>
+<p class="card-title"><span>实时触发速览 · 已触发优先</span><span id="actionState">等待行情…</span></p>
 <div id="actionBody"><div class="empty-state">行情到达后 · 需要卖、接、避开的票会排在这里</div></div>
 </section>
 
@@ -961,7 +978,7 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 <div class="split" style="margin-top:12px">
 
 <section class="card">
-<p class="card-title"><span>当前标的 · 因子拆分</span><span id="factorState" style="color:var(--amber)">LIVE</span></p>
+<p class="card-title"><span>持仓战法分析 · 因子拆分</span><span id="factorState" style="color:var(--amber)">LIVE</span></p>
 <div id="factorBody">
 <div class="empty-state">等待行情 · 将按今日涨幅取持仓中最强一只拆分</div>
 </div>
