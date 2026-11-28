@@ -775,6 +775,12 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 @media(max-width:560px){
 #panel-t,#panel-scan{align-items:stretch!important}
 }
+
+/* 改版9.3（2026-11-28：去重 + 卡片强制全宽）：① 今日动作与持仓重复——持仓本就按「需要动作的在前」排序，触发的票在持仓顶部和 EVENT LOG（带依据）里都有，撤掉今日动作卡，页面更短；② 明日关注/因子拆分等卡仍按内容收缩宽度，强制其 section 全宽且不限最大宽度 */
+@media(max-width:560px){
+#actionCard{display:none!important}
+#panel-t>.trio>section,#panel-t>.split>section,#panel-scan>.split>section,#panel-scan>section{width:100%!important;max-width:none!important}
+}
 </style>
 </head>
 <body>
