@@ -736,6 +736,35 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 #panel-scan>section:nth-of-type(4){grid-area:slog!important}
 #panel-scan>footer{grid-area:foot!important}
 }
+
+/* 改版9（2026-11-28：手机布局重做，依据 Haoyu 发来的实拍截图）：放弃窄左栏——148px 放不下模块行（右侧计数挤占后标题被压成竖排，如「破位不接」），且右栏（战绩+EVENT）远长于左栏、栏底必然留空。改为全宽密集排布（同参考图思路）：所有区块全宽纵排，密度靠卡内多列实现；页签三枚一行 */
+@media(max-width:560px){
+.tabbar{flex-wrap:nowrap!important;gap:4px!important}
+.tab-btn{flex:1 1 0!important;min-width:0!important;padding-left:2px!important;padding-right:2px!important}
+.tb-sub{display:none!important}
+#panel-t{display:flex!important;flex-direction:column;gap:4px!important}
+#panel-t>section,#panel-t>div,#panel-t>footer{margin-top:0!important}
+#panel-t>.mods-strip{order:1!important}
+#liveFlowCard{order:2!important}
+#actionCard{order:3!important}
+#panel-t>.holdings{order:4!important}
+#panel-t>.trio{order:5!important;display:flex!important;flex-direction:column;gap:4px!important}
+#panel-t>.split{order:6!important;display:flex!important;flex-direction:column;gap:4px!important}
+#panel-t>footer{order:7!important}
+.mods-strip{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important;background:none!important;border:none!important;padding:0!important}
+.mods-strip .mod-row{flex-wrap:wrap!important;align-items:flex-start!important;gap:2px 5px!important;margin-bottom:0!important}
+.mr-main{flex:1 1 0!important;min-width:0!important}
+.mr-top b{white-space:nowrap!important}
+.mr-line{font-size:10px!important;line-height:1.5!important}
+.mr-count{margin-left:auto!important;font-size:10px!important;white-space:nowrap!important}
+.score-grid{grid-template-columns:1fr auto!important}
+.frow{grid-template-columns:64px 1fr 96px!important}
+#panel-scan{display:flex!important;flex-direction:column;gap:4px!important}
+#panel-scan>section,#panel-scan>div,#panel-scan>footer{margin-top:0!important}
+#stratCol{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important}
+#panel-scan>.split{display:flex!important;flex-direction:column;gap:4px!important}
+.stat-boxes{grid-template-columns:repeat(4,1fr)!important}
+}
 </style>
 </head>
 <body>
