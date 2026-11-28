@@ -863,6 +863,23 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 .act-basis{display:block;font-size:10px;color:var(--ink3);line-height:1.45;margin-top:1px}
 #actionCard .act-item{cursor:pointer}
 .tp-review{margin-top:8px;padding:7px 9px;border:1px dashed var(--line2);border-radius:8px;font-size:11px;color:var(--ink2);line-height:1.6}
+.tp-chips{display:flex;gap:5px;flex-wrap:wrap;grid-column:1/-1}
+.tp-chip{appearance:none;border:1px solid var(--line2);background:var(--panel2);color:var(--ink2);font-family:var(--sans);font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer}
+.tp-chip b{font-family:var(--mono);font-weight:800}
+.tp-chip.on{border-color:var(--amber);color:var(--amber);background:rgba(245,184,61,.08)}
+.tp-chip.clear{border-style:dashed;color:var(--ink3)}
+.tp-act{margin-left:auto;font-size:11px;color:var(--ink2);font-weight:700;text-align:right}
+.tp-l4{font-size:10.5px;color:var(--ink2);margin-top:1px;line-height:1.5}
+
+/* 改版16（2026-11-28：三页签布局统一收口）：持仓/扫描/个股三面板历史上各自攒了不同的 .wrap/.card padding 与 #stratCol 专属规格，切换页签时左右边缘与卡片内距对不齐（用户所说“错位”）。此块位于样式表最后，≤560px 下三面板统一：同为 flex 纵列、同 gap、子元素零 margin 全宽、所有卡片同一 padding 与圆角（含 #stratCol）；[hidden] 面板仍强制隐藏 */
+@media(max-width:560px){
+[role="tabpanel"]{display:flex!important;flex-direction:column;gap:8px;width:100%;min-width:0}
+[role="tabpanel"][hidden]{display:none!important}
+[role="tabpanel"]>*{margin:0!important;width:100%;min-width:0}
+[role="tabpanel"] .card{padding:10px 11px!important;border-radius:10px!important}
+#stratCol .card{padding:10px 11px!important;border-radius:10px!important}
+[role="tabpanel"]>.split,[role="tabpanel"]>.trio{display:contents}
+}
 </style>
 </head>
 <body>
@@ -2282,7 +2299,7 @@ var atr=atr14(bars.slice(0,d));
 if(!atr){continue;}
 var pc=bars[d-1].c,pl=bars[d-1].l;
 tot++;
-for(var c2=0;c2<bandCands.length;c2++){var bk=bandCands[c2];if(bars[d].h>=pc*(1+Math.max(0.015,bk*atr/pc))){sellHits[bk]++;}}
+for(var c2=0;c2<bandCands.length;c2++){var bk=bandCands[c2];var bd2=Math.min(0.04,Math.max(0.015,bk*atr/pc));if(bars[d].h>=pc*(1+bd2)){sellHits[bk]++;}}
 for(var c3=0;c3<buyCands.length;c3++){if(bars[d].l<=pl*buyCands[c3]){buyHits[buyCands[c3]]++;}}
 }
 }
@@ -2297,12 +2314,14 @@ for(var s2=0;s2<perStock.length;s2++){
 var b2=perStock[s2],n2=b2.length,atr2=atr14(b2.slice(0,n2-1));
 if(!atr2){continue;}
 var pc2=b2[n2-2].c,pl2=b2[n2-2].l,last2=b2[n2-1];
+var bd3=Math.min(0.04,Math.max(0.015,bandK*atr2/pc2));
 yTot++;
-if(last2.h>=pc2*(1+Math.max(0.015,bandK*atr2/pc2))){ySell++;}
+if(last2.h>=pc2*(1+bd3)){ySell++;}
 if(last2.l<=pl2*buyMult){yBuy++;}
 }
 return {bandK:bandK,buyMult:buyMult,sellRate:tot?(sellHits[bandK]/tot*100):0,buyRate:tot?(buyHits[buyMult]/tot*100):0,tot:tot,ySell:ySell,yBuy:yBuy,yTot:yTot};
 }
+var tpFilter="all";
 function renderTomorrowPlan(){
 try{
 var el=$("rTomo");if(!el){return;}
@@ -2313,28 +2332,36 @@ var h=HOLDINGS[i],bars=HB[h.code],v=HV[h.code];
 if(!bars||bars.length<20){continue;}
 var n=bars.length,last=bars[n-1],prev=bars[n-2];
 var atr=atr14(bars);
-var sell=atr?last.c*(1+Math.max(0.015,cal.bandK*atr/last.c)):last.c*1.025;
+var band=atr?Math.min(0.04,Math.max(0.015,cal.bandK*atr/last.c)):0.025;
+var sell=last.c*(1+band);
 var buy=last.l*cal.buyMult;
 var q=Q[h.code];
 var pct=q?q.pct:0;
 var broken=last.c<prev.l;
-var pri,priCls,act;
-if(broken){pri="不动";priCls="hold";act="已破前低 · 按规则不接，等企稳再说";}
-else if(pct>=9.8){pri="先办";priCls="first";act="强势封板 · 明日冲到卖点先出一部分，余仓再看";}
-else if(pct>=5){pri="先办";priCls="first";act="大涨 · 冲高到卖点先卖，回落到买点再接回";}
-else if(v&&!v.nodata&&v.type==="波段T"){pri="盯着";priCls="watch";act="波段T · 冲高分批卖、回落分批接，不必一天做完";}
-else if(v&&!v.nodata&&v.type==="当天T"){pri="盯着";priCls="watch";act="当天T · 到卖点卖、到买点接，只做日内差价";}
-else{pri="不动";priCls="hold";act="无触发不动 · 到价再说";}
-rows.push({code:h.code,name:h.name,pri:pri,priCls:priCls,sell:sell,buy:buy,stop:last.l,act:act,pct:pct});
+var vt=(v&&!v.nodata)?v.type:null;
+var pri,priCls,action,reason,trigger;
+if(broken){pri="不动";priCls="hold";action="破位 · 按规则不接";reason="收盘已跌破前低，按规则不接，等企稳再说";trigger="明日不接 · 等收盘站回前低 "+f2(prev.l)+" 上方再评估";}
+else if(pct>=9.8){pri="先办";priCls="first";action="涨停次日 · 高开先兑现";reason="今日涨停封板（+"+f2(pct)+"%），次日高开兑现概率高，不追高";trigger="高开冲到卖点 "+f2(sell)+" 先卖做T仓位；回落到买点 "+f2(buy)+" 且不破 "+f2(last.l)+" 再接回，跌破不接";}
+else if(pct>=5){pri="先办";priCls="first";action="大涨次日 · 冲高先卖";reason="今日大涨 +"+f2(pct)+"%，次日冲高回落风险大，先兑现再等回落";trigger="冲到卖点 "+f2(sell)+" 先卖；回落买点 "+f2(buy)+" 附近接，跌破 "+f2(last.l)+" 停手";}
+else if(vt==="波段T"){pri="盯着";priCls="watch";action="波段T · 分批高抛低吸";reason="战法判定波段T · "+(v.basis||"");trigger="上冲卖点 "+f2(sell)+" 分批卖 · 回落买点 "+f2(buy)+" 分批接 · 跌破 "+f2(last.l)+" 停手";}
+else if(vt==="当天T"){pri="盯着";priCls="watch";action="当天T · 日内高抛低接";reason="战法判定当天T · "+(v.basis||"");trigger="上冲卖点 "+f2(sell)+" 卖 · 回落买点 "+f2(buy)+" 接 · 跌破 "+f2(last.l)+" 停手";}
+else{pri="不动";priCls="hold";action="按价位做T · 没触发不动";reason="无明确战法形态，按价位规则执行，不主动交易";trigger="上冲卖点 "+f2(sell)+" 卖 · 回落买点 "+f2(buy)+" 接 · 跌破 "+f2(last.l)+" 停手";}
+rows.push({code:h.code,name:h.name,pri:pri,priCls:priCls,sell:sell,buy:buy,stop:last.l,action:action,reason:reason,trigger:trigger,pct:pct});
 }
 if(!rows.length){return;}
 var ord={first:0,watch:1,hold:2};
 rows.sort(function(a,b){return ord[a.priCls]-ord[b.priCls];});
-var hh='<div class="tp-cap">逐只明日计划 · 卖点带宽与买点乘数由近 20 日回测自动校准（当前带宽系数 '+cal.bandK+' · 买点 ×'+cal.buyMult+' · 最小带宽 1.5%）· 跌破昨低不接 · 与 App 明日关注同口径 · 点任意一行看个股详情</div>';
+var cnt={first:0,watch:0,hold:0};
+for(var c9=0;c9<rows.length;c9++){cnt[rows[c9].priCls]++;}
+var hh='<div class="tp-cap">逐只明日计划 · 与 App 明日关注同口径（带宽系数 '+cal.bandK+' · 限幅 1.5%–4% · 买点 ×'+cal.buyMult+' · 回测自动校准）· 点任意一行看个股详情</div>';
+hh+='<div class="tp-chips"><button type="button" class="tp-chip'+(tpFilter==="first"?" on":"")+'" data-pf="first">先办 <b>'+cnt.first+'</b> 只</button><button type="button" class="tp-chip'+(tpFilter==="watch"?" on":"")+'" data-pf="watch">盯着 <b>'+cnt.watch+'</b> 只</button><button type="button" class="tp-chip'+(tpFilter==="hold"?" on":"")+'" data-pf="hold">不动 <b>'+cnt.hold+'</b> 只</button>'+(tpFilter!=="all"?'<button type="button" class="tp-chip clear" data-pf="all">看全部</button>':"")+'</div>';
 for(var j=0;j<rows.length;j++){var r=rows[j];
-hh+='<div class="tp-row" data-code="'+r.code+'"><div class="tp-l1"><b>'+r.name+'</b><span class="tp-pri '+r.priCls+'">'+r.pri+'</span><span class="tp-pct '+(r.pct>=0?"r":"g")+'">'+(r.pct>=0?"+":"")+f2(r.pct)+'%</span></div><div class="tp-l2">卖 <b>'+f2(r.sell)+'</b> · 买 <b>'+f2(r.buy)+'</b> · 不接线 <b>'+f2(r.stop)+'</b></div><div class="tp-l3">'+r.act+'</div></div>';}
+if(tpFilter!=="all"&&r.priCls!==tpFilter){continue;}
+hh+='<div class="tp-row" data-code="'+r.code+'"><div class="tp-l1"><b>'+r.name+'</b><span class="tp-pri '+r.priCls+'">'+r.pri+'</span><span class="tp-pct '+(r.pct>=0?"r":"g")+'">'+(r.pct>=0?"+":"")+f2(r.pct)+'%</span><span class="tp-act">'+r.action+'</span></div><div class="tp-l2">卖 <b>'+f2(r.sell)+'</b> · 买 <b>'+f2(r.buy)+'</b> · 不接线 <b>'+f2(r.stop)+'</b></div><div class="tp-l3">理由 · '+r.reason+'</div><div class="tp-l4">触发 · '+r.trigger+'</div></div>';}
 if(cal.yTot){hh+='<div class="tp-review">昨日复盘 · 卖点命中 '+cal.ySell+'/'+cal.yTot+' · 买点命中 '+cal.yBuy+'/'+cal.yTot+'<br>滚动 20 日回测（'+cal.tot+' 个股票日）· 卖点触达 '+f2(cal.sellRate)+'% · 买点触达 '+f2(cal.buyRate)+'% · 参数每日按回测自动校准，朝 80% 触达目标修正</div>';}
 el.innerHTML=hh;
+var chips=el.querySelectorAll(".tp-chip");
+for(var cb=0;cb<chips.length;cb++){chips[cb].addEventListener("click",function(ev){ev.stopPropagation();tpFilter=this.getAttribute("data-pf");renderTomorrowPlan();});}
 var bd=$("rTomoBadge");if(bd){bd.textContent="实时计算 · 同 App 口径";}
 }catch(e){}
 }
