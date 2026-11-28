@@ -792,6 +792,17 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 .pool-row{cursor:pointer}
 #scanEvents .event{cursor:pointer}
 #eventLog .event{cursor:pointer}
+
+/* 改版11（2026-11-28）：① 模块条与 LIVE FLOW 融合——六个模块的状态已在模块格里齐全，FLOW 圆圈节点与之重复，手机端隐藏节点本体，只保留 FLOW 卡里的涨幅前四与统计盒；扫描页签同理。② 个股分析加技术指标区（神奇九转/MACD/KDJ/RSI/布林带 + 综合研判与消息面量价推断） */
+@media(max-width:560px){
+.flow{display:none!important}
+}
+.tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tech-grid .tech-item{margin-top:0}
+.tech-item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px}
+.tech-item .tk{font-size:10.5px;color:var(--ink3)}
+.tech-item .tv2{font-size:12.5px;font-weight:700;margin-top:1px}
+.tech-item .tn2{font-size:10.5px;color:var(--ink2);line-height:1.55;margin-top:1px}
 </style>
 </head>
 <body>
@@ -2043,6 +2054,55 @@ stockRenderSafe(q,code,bars);
 });
 });
 }
+function techIndicators(bars){
+var closes=[],highs=[],lows=[];
+for(var i0=0;i0<bars.length;i0++){closes.push(bars[i0].c);highs.push(bars[i0].h);lows.push(bars[i0].l);}
+var n=closes.length,i=n-1;
+function tdCount(up){
+var cnt=0;
+for(var j=i;j>=4;j--){
+var cond=up?(closes[j]>closes[j-4]):(closes[j]<closes[j-4]);
+if(cond){cnt++;if(cnt>=9){break;}}else{break;}
+}
+return cnt;
+}
+var ema12=emaArr(closes,12),ema26=emaArr(closes,26);
+var dif=[],dea=[],hist=[];
+for(var a=0;a<n;a++){dif.push(ema12[a]-ema26[a]);}
+dea=emaArr(dif,9);
+for(var b=0;b<n;b++){hist.push((dif[b]-dea[b])*2);}
+var kk=50,dd=50,kdj=null;
+for(var s=8;s<n;s++){
+var hh=-Infinity,ll=Infinity;
+for(var m=s-8;m<=s;m++){if(highs[m]>hh)hh=highs[m];if(lows[m]<ll)ll=lows[m];}
+var rsv=(hh===ll)?50:(closes[s]-ll)/(hh-ll)*100;
+kk=2/3*kk+1/3*rsv;dd=2/3*dd+1/3*kk;
+if(s===i){kdj={k:kk,d:dd,j:3*kk-2*dd};}
+}
+var rsiV=50;
+if(n>15){
+var g=0,l=0;
+for(var r=1;r<=14;r++){var ch=closes[r]-closes[r-1];if(ch>0){g+=ch;}else{l-=ch;}}
+var ag=g/14,al=l/14;
+for(var r2=15;r2<n;r2++){var ch2=closes[r2]-closes[r2-1];ag=(ag*13+Math.max(ch2,0))/14;al=(al*13+Math.max(-ch2,0))/14;}
+rsiV=(al===0)?100:100-100/(1+ag/al);
+}
+var boll=null;
+if(n>=20){
+var sum=0;for(var q1=i-19;q1<=i;q1++){sum+=closes[q1];}
+var mid=sum/20,sd=0;
+for(var q2=i-19;q2<=i;q2++){sd+=(closes[q2]-mid)*(closes[q2]-mid);}
+sd=Math.sqrt(sd/20);
+var up=mid+2*sd,dn=mid-2*sd;
+boll={up:up,mid:mid,dn:dn,pos:(up===dn)?50:(closes[i]-dn)/(up-dn)*100};
+}
+return {buyCnt:tdCount(false),sellCnt:tdCount(true),dif:dif[i],dea:dea[i],hist:hist[i],macdCross:(dif[i]>dea[i]&&dif[i-1]<=dea[i-1])?"金叉":(dif[i]<dea[i]&&dif[i-1]>=dea[i-1])?"死叉":(dif[i]>dea[i]?"多头运行":"空头运行"),kdj:kdj,rsi:rsiV,boll:boll};
+}
+function emaArr(arr,period){
+var out=[],k=2/(period+1),prev=null;
+for(var i=0;i<arr.length;i++){prev=(prev===null)?arr[i]:arr[i]*k+prev*(1-k);out.push(prev);}
+return out;
+}
 function stockRenderSafe(q,code,bars){
 if(window.__stockWatch){clearTimeout(window.__stockWatch);}
 try{stockRender(q,code,bars);}
@@ -2076,6 +2136,33 @@ var buyTxt=buy?((q.low<=buy?"今日已触及":("距 "+f2((q.price-buy)/q.price*1
 html+='<div class="sk-levels"><div class="sk-lv"><span class="k">卖点参考</span><b>'+f2(sell)+'</b><span class="sk-st sell">'+sellTxt+'</span><span class="sk-note">昨收 ×1.025</span></div><div class="sk-lv"><span class="k">买点参考</span><b>'+(buy?f2(buy):"—")+'</b><span class="sk-st buy">'+buyTxt+'</span><span class="sk-note">昨低 ×1.005</span></div></div>';
 if(v){html+='<div class="hc-verdict" style="margin-top:8px"><span class="hv-chip '+v.cls+'">'+v.type+'</span><span>战法 <b>'+v.strat+'</b></span><span>总分 <b>'+f2(v.total)+'</b></span><span class="hv-basis">'+v.basis+'</span></div>';}
 else{html+='<div class="hc-verdict" style="margin-top:8px"><span class="hv-chip hv-no">判定</span><span>数据不足 · 不硬判</span></div>';}
+var tc=techIndicators(bars);
+var tdTxt,tdNote;
+if(tc.buyCnt>=9){tdTxt="买入九转 · 完成";tdNote="连收 9 日低于 4 日前收盘 · 阶段见底信号，关注企稳";}
+else if(tc.sellCnt>=9){tdTxt="卖出九转 · 完成";tdNote="连收 9 日高于 4 日前收盘 · 阶段见顶预警，冲高宜减";}
+else if(tc.buyCnt>0){tdTxt="买入结构 "+tc.buyCnt+" / 9";tdNote="下跌结构计数中 · 未满 9 不算见底信号";}
+else if(tc.sellCnt>0){tdTxt="卖出结构 "+tc.sellCnt+" / 9";tdNote="上涨结构计数中 · 未满 9 不算见顶信号";}
+else{tdTxt="无九转结构";tdNote="今日收盘未进入九转计数";}
+var pctNow=q?q.pct:0, vrNow=res?res.vr:0;
+var newsTxt;
+if(pctNow>=5&&vrNow>=1.5){newsTxt="放量大涨 · 多半有消息或资金驱动，留意公告与板块联动，追高风险同步放大";}
+else if(pctNow>=3){newsTxt="涨幅明显 · 看量能能否持续，消息驱动的行情往往来得快去得也快";}
+else if(pctNow<=-5&&vrNow>=1.5){newsTxt="放量大跌 · 可能有负面消息或资金出逃，先避风头再看技术位";}
+else if(pctNow<=-3){newsTxt="跌幅明显 · 若无消息多为技术性调整，结合九转与 RSI 看是否超跌";}
+else{newsTxt="量价无异动 · 暂无明显消息驱动迹象，以技术面结构为主";}
+var techFlags=[];
+techFlags.push(tc.dif>tc.dea?"MACD 多头":"MACD 空头");
+techFlags.push(tc.rsi>=50?"RSI 偏强":"RSI 偏弱");
+if(tc.boll){techFlags.push(tc.boll.pos>=85?"布林位置偏高":(tc.boll.pos<=15?"布林位置偏低":"布林位置中部"));}
+if(ma20!==null&&ma60!==null){techFlags.push(closes[n-1]>ma20&&ma20>ma60?"均线多头排列":(closes[n-1]<ma20&&ma20<ma60?"均线空头排列":"均线纠缠"));}
+html+='<div class="sk-sec">技术指标 · 技术面为主</div><div class="tech-grid">'
++'<div class="tech-item"><div class="tk">神奇九转</div><div class="tv2">'+tdTxt+'</div><div class="tn2">'+tdNote+'</div></div>'
++'<div class="tech-item"><div class="tk">MACD</div><div class="tv2">DIF '+f2(tc.dif)+' · DEA '+f2(tc.dea)+'</div><div class="tn2">'+tc.macdCross+' · '+(tc.dif>0?"零轴上方":"零轴下方")+' · 柱 '+f2(tc.hist)+'</div></div>'
++(tc.kdj?('<div class="tech-item"><div class="tk">KDJ</div><div class="tv2">K '+f2(tc.kdj.k)+' · D '+f2(tc.kdj.d)+' · J '+f2(tc.kdj.j)+'</div><div class="tn2">'+(tc.kdj.k>80?"超买区":(tc.kdj.k<20?"超卖区":"中性区"))+' · '+(tc.kdj.k>tc.kdj.d?"K 在 D 上方":"K 在 D 下方")+'</div></div>'):"")
++'<div class="tech-item"><div class="tk">RSI(14)</div><div class="tv2">'+f2(tc.rsi)+'</div><div class="tn2">'+(tc.rsi>70?"超买 · 追高风险大":(tc.rsi<30?"超卖 · 关注反弹":(tc.rsi>=50?"50 上方 · 偏强":"50 下方 · 偏弱")))+'</div></div>'
++(tc.boll?('<div class="tech-item"><div class="tk">布林带 BOLL</div><div class="tv2">位置 '+f2(tc.boll.pos)+'%</div><div class="tn2">上轨 '+f2(tc.boll.up)+' · 中轨 '+f2(tc.boll.mid)+' · 下轨 '+f2(tc.boll.dn)+(tc.boll.pos>=100?" · 突破上轨，强势但防回落":(tc.boll.pos<=0?" · 跌破下轨，弱势超跌":""))+'</div></div>'):"")
++'</div>'
++'<div class="tech-item wide"><div class="tk">综合研判 · 消息面</div><div class="tn2">'+techFlags.join(" · ")+'</div><div class="tn2">'+newsTxt+'（消息面为量价异动推断，非新闻源）</div></div>';
 html+='<div class="sk-sec">六套战法命中</div>';
 if(res&&res.hits.length){for(var hh=0;hh<res.hits.length;hh++){var sn=stratName(res.hits[hh].key);html+='<div class="sk-hit"><span class="hit '+sn.cls+'">'+sn.name+'</span><span class="sk-basis">'+res.hits[hh].basis+'</span></div>';}}
 else{html+='<div class="empty-state">未命中任何战法</div>';}
