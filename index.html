@@ -1027,7 +1027,7 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 <section class="card">
 <p class="card-title"><span>个股分析 · 全市场搜索</span><span id="stockState">与持仓同一套分析模型</span></p>
 <div class="stock-search">
-<input id="stockInput" type="text" placeholder="输入代码 / 名称 / 拼音首字母，如 600519、茅台、gzmt" autocomplete="off">
+<input id="stockInput" type="text" placeholder="输入代码 / 名称 / 拼音首字母 · 输入即自动分析" autocomplete="off">
 <button class="btn" id="btnStockSearch" type="button">分析</button>
 </div>
 <div id="stockResults"></div>
@@ -1896,6 +1896,7 @@ var f=parts[i].split("~");
 if(f.length>=5&&f[4].indexOf("GP-A")>=0){rows.push({code:f[1],py:f[2],name:f[3]});}
 }
 if(!rows.length){$("stockResults").innerHTML='<div class="empty-state">没找到 A 股结果 · 换个关键词，或直接输入 6 位代码</div>';stockSetState("无结果");return;}
+if(rows.length===1){stockAnalyze(rows[0].code,rows[0].name);return;}
 var rh="";
 for(var j=0;j<Math.min(rows.length,8);j++){rh+='<div class="sr-item" data-code="'+rows[j].code+'" data-name="'+rows[j].name+'"><b>'+rows[j].name+'</b><span class="sr-code">'+rows[j].code+'</span><span class="sr-py">'+rows[j].py+'</span><span class="sp"></span><span class="sr-go">分析 ›</span></div>';}
 $("stockResults").innerHTML=rh;
@@ -1994,6 +1995,14 @@ $("btnRefresh").addEventListener("click",function(){loadQuotes();});
 $("btnScan").addEventListener("click",function(){runScan();});
 $("btnStockSearch").addEventListener("click",function(){stockSearch();});
 $("stockInput").addEventListener("keydown",function(e){if(e.key==="Enter"){stockSearch();}});
+var stockDebounce=null;
+$("stockInput").addEventListener("input",function(){
+if(stockDebounce){clearTimeout(stockDebounce);}
+var kw=this.value.replace(/\s+/g,"");
+if(!kw){return;}
+if(/^\d{6}$/.test(kw)){$("stockResults").innerHTML="";stockAnalyze(kw,null);return;}
+if(kw.length>=2){stockDebounce=setTimeout(function(){stockSearch();},700);}
+});
 $("btnStockRefresh").addEventListener("click",function(){if(stockCur){stockAnalyze(stockCur.code,stockCur.name);}});
 stockQuickRender();
 setInterval(function(){if(stockCur&&!$("panel-stock").hidden){stockAnalyze(stockCur.code,stockCur.name);}},60000);
