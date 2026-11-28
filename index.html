@@ -770,6 +770,11 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 @media(max-width:560px){
 #panel-t[hidden],#panel-scan[hidden],#panel-stock[hidden]{display:none!important}
 }
+
+/* 改版9.2（2026-11-28：修卡片宽度参差）：改版8 遗留的 align-items:start!important 带进了改版9 的纵排容器，卡片按内容宽度收缩（今日动作约六成宽、因子拆分约五成宽、强势池约六成宽，右侧留空）。本规则强制两个面板的直属区块一律拉满全宽 */
+@media(max-width:560px){
+#panel-t,#panel-scan{align-items:stretch!important}
+}
 </style>
 </head>
 <body>
