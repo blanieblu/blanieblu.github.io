@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#050914"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="盯盘指挥台"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <script>(function(){try{var c=document.createElement('canvas');c.width=c.height=180;var x=c.getContext('2d');x.fillStyle='#050914';x.fillRect(0,0,180,180);var cs=[[52,75,118,61,132,'#2ee6a8'],[90,68,104,54,118,'#ff4d6d'],[128,42,100,28,114,'#2ee6a8']];for(var i=0;i<3;i++){var k=cs[i];x.strokeStyle=x.fillStyle=k[5];x.lineWidth=5;x.beginPath();x.moveTo(k[0],k[3]);x.lineTo(k[0],k[4]);x.stroke();x.fillRect(k[0]-12,k[1],24,k[2]-k[1]);}var u=c.toDataURL('image/png');var l=document.createElement('link');l.rel='apple-touch-icon';l.href=u;document.head.appendChild(l);var f=document.createElement('link');f.rel='icon';f.type='image/png';f.href=u;document.head.appendChild(f);}catch(e){}})();</script>
@@ -912,6 +912,11 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 #factorBody .f-head{cursor:pointer}
 [data-node]{cursor:pointer}
 #flowSellNode,#flowBuyNode,#flowBreakNode{cursor:pointer}
+</style>
+
+<style>
+/* 改版24（2026-11-28：桌面版顶部被状态栏/灵动岛遮住的根治）：桌面版（添加到主屏幕）里状态栏是悬浮在页面之上的，页面又开了 viewport-fit=cover，顶部内容直接顶到屏幕最上方被盖住。改法：状态栏样式换成 black-translucent 与深色页面融为一体，同时给 body 顶部加安全区留白 env(safe-area-inset-top)（iPhone 16 Pro Max 约 59px），顶部内容自动让到状态栏下方完整显示；普通浏览器里该留白为 0，不受影响 */
+body{padding-top:env(safe-area-inset-top,0px)!important}
 </style>
 </head>
 <body>
