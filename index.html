@@ -894,6 +894,17 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 .act-state.brk{color:var(--purple)}
 .act-state.buy{color:var(--green)}
 .act-state.near{color:var(--amber)}
+
+/* 改版21（2026-11-28：模块格排版修复 + 全站穿透补全）：① 六个模块格的计数（已触发 13/13 等）原占主行近半宽，把说明文字挤成窄条、格子高矮悬殊留大片空——计数移进标题行右侧（DOM 已调整），说明文字恢复全宽，格高基本齐平。② 穿透补全：LIVE FLOW 涨幅前四、扫描因子最高个股点头像区直达个股分析；冲高卖出/回落接回/破位不接模块卡与 FLOW 的触发卖点/买点统计盒可点——点后持仓按该状态筛选并滚到持仓区，再点取消；六张战法卡可点——点后扫描信号只显示命中该战法的，再点恢复 */
+@media(max-width:560px){
+.mr-top .mr-count{margin-left:auto!important;width:auto!important;flex:0 0 auto!important;font-size:9.5px!important;white-space:nowrap!important}
+.mr-top .mr-count b{font-size:11.5px!important}
+.mods-strip .mr-line{max-width:none!important}
+}
+#modSellCard,#modBuyCard,#modBreakCard,#sbSellBox,#sbBuyBox{cursor:pointer}
+#flowChips .chip{cursor:pointer}
+#scanFactorBody .f-head{cursor:pointer}
+#stratCol [data-strat]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -942,13 +953,13 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 
 <div class="mod-row"><span class="glyph g-blue">预</span><div class="mr-main"><div class="mr-top"><b>做T规则</b><span class="badge">生效中</span></div><div class="mr-line">卖点 昨收+2.5% · 买点 昨低附近 · 破前低不接 · 覆盖13只</div></div></div>
 
-<div class="mod-row"><span class="glyph g-pink">盯</span><div class="mr-main"><div class="mr-top"><b>实时盯盘</b><span class="badge" id="modFeedBadge">连接中</span></div><div class="mr-line" id="modFeedNote">等待首轮数据…</div><div class="bar b-pink mr-bar"><i id="modFeedBar" style="width:0%"></i></div></div><span class="mr-count">已刷新 <b id="modFeedCount">0</b> 轮</span></div>
+<div class="mod-row"><span class="glyph g-pink">盯</span><div class="mr-main"><div class="mr-top"><b>实时盯盘</b><span class="badge" id="modFeedBadge">连接中</span><span class="mr-count">已刷新 <b id="modFeedCount">0</b> 轮</span></div><div class="mr-line" id="modFeedNote">等待首轮数据…</div><div class="bar b-pink mr-bar"><i id="modFeedBar" style="width:0%"></i></div></div></div>
 
-<div class="mod-row" id="modSellCard"><span class="glyph g-amber">卖</span><div class="mr-main"><div class="mr-top"><b>冲高卖出</b><span class="badge amber">实时</span></div><div class="mr-line" id="modSellRule">等待行情…</div><div class="bar b-amber mr-bar"><i id="modSellBar" style="width:0%"></i></div></div><span class="mr-count">已触发 <b id="modSellCount">—</b></span></div>
+<div class="mod-row" id="modSellCard"><span class="glyph g-amber">卖</span><div class="mr-main"><div class="mr-top"><b>冲高卖出</b><span class="badge amber">实时</span><span class="mr-count">已触发 <b id="modSellCount">—</b></span></div><div class="mr-line" id="modSellRule">等待行情…</div><div class="bar b-amber mr-bar"><i id="modSellBar" style="width:0%"></i></div></div></div>
 
-<div class="mod-row"><span class="glyph g-green">接</span><div class="mr-main"><div class="mr-top"><b>回落接回</b><span class="badge">实时</span></div><div class="mr-line" id="modBuyRule">等待行情…</div><div class="mr-line gray" id="modBuyNote">买点 = 昨低 ×1.005</div><div class="bar b-green mr-bar"><i id="modBuyBar" style="width:0%"></i></div></div><span class="mr-count">已触发 <b id="modBuyCount">—</b></span></div>
+<div class="mod-row" id="modBuyCard"><span class="glyph g-green">接</span><div class="mr-main"><div class="mr-top"><b>回落接回</b><span class="badge">实时</span><span class="mr-count">已触发 <b id="modBuyCount">—</b></span></div><div class="mr-line" id="modBuyRule">等待行情…</div><div class="mr-line gray" id="modBuyNote">买点 = 昨低 ×1.005</div><div class="bar b-green mr-bar"><i id="modBuyBar" style="width:0%"></i></div></div></div>
 
-<div class="mod-row"><span class="glyph g-purple">破</span><div class="mr-main"><div class="mr-top"><b>破位不接</b><span class="badge">实时</span></div><div class="mr-line" id="modBreakRule">等待行情…</div><div class="bar b-purple mr-bar"><i id="modBreakBar" style="width:0%"></i></div></div><span class="mr-count">破位 <b id="modBreakCount">—</b></span></div>
+<div class="mod-row" id="modBreakCard"><span class="glyph g-purple">破</span><div class="mr-main"><div class="mr-top"><b>破位不接</b><span class="badge">实时</span><span class="mr-count">破位 <b id="modBreakCount">—</b></span></div><div class="mr-line" id="modBreakRule">等待行情…</div><div class="bar b-purple mr-bar"><i id="modBreakBar" style="width:0%"></i></div></div></div>
 
 <div class="mod-row"><span class="glyph g-orange">盘</span><div class="mr-main"><div class="mr-top"><b>收盘复盘</b><span class="badge idle" id="rModBadge">11-27 快照</span></div><div class="mr-line" id="rModScore">卖点 13/13 · 买点 1/13 · 方向 4/13</div><div class="mr-line gray" id="rModDate">2026-11-27 收盘复盘 · 逻辑已修正</div></div></div>
 </section>
@@ -972,8 +983,8 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 </div>
 <div class="stat-boxes">
 <div class="sbox"><div class="k">标的池</div><div class="v">13 <small>只</small></div><div class="s">全部持仓</div></div>
-<div class="sbox"><div class="k a">触发卖点</div><div class="v" id="sbSell">—</div><div class="s">现价 ≥ 昨收×1.025</div></div>
-<div class="sbox"><div class="k g">触发买点</div><div class="v" id="sbBuy">—</div><div class="s">回落至昨低附近</div></div>
+<div class="sbox" id="sbSellBox"><div class="k a">触发卖点</div><div class="v" id="sbSell">—</div><div class="s">现价 ≥ 昨收×1.025</div></div>
+<div class="sbox" id="sbBuyBox"><div class="k g">触发买点</div><div class="v" id="sbBuy">—</div><div class="s">回落至昨低附近</div></div>
 <div class="sbox"><div class="k r">数据时间</div><div class="v" id="sbTime" style="font-size:17px">—</div><div class="s">行情接口返回时间戳</div></div>
 </div>
 </section>
@@ -1507,7 +1518,7 @@ else if(nearBuy){rank=4;distKey=distBuy;}
 else{distKey=Math.min(distSell,(distBuy!==null?distBuy:999));}
 var quiet=true; /* 改版2（2026-11-28）：全部持仓统一紧凑行，配合左右分栏密集布局 */
 if(quiet){
-cardHtml='<div class="hrow '+rowCls+'" data-code="'+h.code+'" data-v="'+holdVerdictKey(h.code)+'">'
+cardHtml='<div class="hrow '+rowCls+'" data-code="'+h.code+'" data-v="'+holdVerdictKey(h.code)+'" data-s="'+holdStatusKey(sellTrig,broken,buyTrig,distSell,nearBuy)+'">'
 +'<div class="hr-l1"><span class="hc-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span><span class="st '+stCls+'">'+status+'</span><span class="hr-price"><span class="p">'+f2(q.price)+'</span><span class="'+(q.pct>=0?"chg-up":"chg-down")+'">'+(zt?'<span class="zt">涨停</span>':"")+(q.pct>=0?"+":"")+f2(q.pct)+'%</span></span></div>'
 +'<div class="hr-l2"><span>卖点 <b>'+f2(sell)+'</b> <span class="d-sell">'+(sellTrig?("已过 +"+f2((q.price-sell)/sell*100)+"%"):("还差 "+f2(distSell)+"%"))+'</span></span><span>买点 <b>'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber)">估算</span>':"")):"计算中")+'</b>'+(distBuy!==null?(' <span class="d-buy">'+(buyTrig?"已触及":("距 "+f2(distBuy)+"%"))+'</span>'):"")+'</span><span class="hr-verdict">'+verdictChip(h.code)+'</span></div>'
 +'<div class="hr-l3">高 <b>'+f2(q.high)+'</b> · 低 <b>'+f2(q.low)+'</b> · 昨收 <b>'+f2(q.prevClose)+'</b> · 昨低 <b>'+((pl&&pl.low)?f2(pl.low):"—")+'</b> · '+(h.shares?h.shares.toLocaleString("en-US")+" 股":"股数未记录")+' · 成本 '+(h.cost?f2(h.cost):"未记录")+' · 浮亏 '+(floatPL!==null?fmtMoney(floatPL):"未记录")+' · 今日 '+(dayPL!==null?fmtMoney(dayPL):"未记录")+'</div>'
@@ -1515,7 +1526,7 @@ cardHtml='<div class="hrow '+rowCls+'" data-code="'+h.code+'" data-v="'+holdVerd
 +'</div>';
 }
 entries.push({rank:rank,dist:distKey,html:cardHtml});
-chips.push({name:h.name,pct:q.pct,zt:zt,price:q.price});
+chips.push({name:h.name,code:h.code,pct:q.pct,zt:zt,price:q.price});
 if(sellTrig){events.push({t:timeHM,cls:"",label:"命中",title:h.name+" · 冲高卖出",basis:"依据 · 现价 "+f2(q.price)+" 过卖点 "+f2(sell)+"（昨收 "+f2(q.prevClose)+" ×1.025）",pct:q.pct});}
 if(broken){events.push({t:timeHM,cls:"purple",label:"不接",title:h.name+" · 破位不接",basis:"依据 · 现价 "+f2(q.price)+" 跌破昨低 "+f2(pl.low)+" · 按规则不接",pct:q.pct});}
 else if(buyTrig){events.push({t:timeHM,cls:"green",label:"接回",title:h.name+" · 回落接回",basis:"依据 · 现价 "+f2(q.price)+" 触买点 "+f2(buy)+(buyEst?"（昨收×0.97 估算）":"（昨低 "+f2(pl.low)+" ×1.005）")+" · 未破昨低",pct:q.pct});}
@@ -1580,7 +1591,7 @@ chips.sort(function(a,b){return b.pct-a.pct;});
 var chipHtml="";
 for(var c=0;c<Math.min(4,chips.length);c++){
 var cp=chips[c];
-chipHtml+='<div class="chip"><div class="ct"><span>'+cp.name+'</span><span class="rdot'+(cp.pct<0?" gn":"")+'"></span></div><div class="cs'+(cp.pct<0?" gn":"")+'">'+(cp.zt?"封涨停":"今日涨幅")+' · <b>'+(cp.pct>=0?"+":"")+f2(cp.pct)+'</b></div></div>';
+chipHtml+='<div class="chip" data-code="'+(cp.code||"")+'"><div class="ct"><span>'+cp.name+'</span><span class="rdot'+(cp.pct<0?" gn":"")+'"></span></div><div class="cs'+(cp.pct<0?" gn":"")+'">'+(cp.zt?"封涨停":"今日涨幅")+' · <b>'+(cp.pct>=0?"+":"")+f2(cp.pct)+'</b></div></div>';
 }
 $("flowChips").innerHTML=chipHtml;
 /* events */
@@ -1903,9 +1914,10 @@ var eh="";
 for(var e2=0;e2<signals.length;e2++){
 var sg=signals[e2];
 var names=[];
-for(var h2=0;h2<sg.hits.length;h2++){names.push(stratName(sg.hits[h2].key).name);}
+var skeys=[];
+for(var h2=0;h2<sg.hits.length;h2++){names.push(stratName(sg.hits[h2].key).name);skeys.push(sg.hits[h2].key);}
 var primary=sg.hits[0];
-eh+='<div class="event" data-code="'+sg.code+'"><span class="et">'+t+'</span><span class="hit '+stratName(primary.key).cls+'">命中</span><div class="em"><div class="t1">'+sg.name+' <span style="color:var(--ink3);font-size:11px;font-family:var(--mono)">'+sg.code+'</span> · '+names.join(" + ")+'</div><div class="t2">依据 · '+primary.basis+' · 量比 '+f2(sg.vr)+'</div></div><span class="ep score">'+f2(sg.total)+' <small>分</small></span></div>';
+eh+='<div class="event" data-code="'+sg.code+'" data-strats="'+skeys.join(",")+'"><span class="et">'+t+'</span><span class="hit '+stratName(primary.key).cls+'">命中</span><div class="em"><div class="t1">'+sg.name+' <span style="color:var(--ink3);font-size:11px;font-family:var(--mono)">'+sg.code+'</span> · '+names.join(" + ")+'</div><div class="t2">依据 · '+primary.basis+' · 量比 '+f2(sg.vr)+'</div></div><span class="ep score">'+f2(sg.total)+' <small>分</small></span></div>';
 }
 $("scanEvents").innerHTML=eh;
 }else{
@@ -1922,7 +1934,7 @@ else{$("scanEvents").innerHTML+=nh;}
 if(signals.length){
 var top=signals[0];
 function srow(k,max,v,small){return '<div class="frow"><span class="fk">'+k+'</span><div class="bar fp"><i style="width:'+(max?Math.max(0,Math.min(100,v/max*100)):0)+'%"></i></div><span class="fv">'+f2(v)+' / '+max+(small?('<small>'+small+'</small>'):"")+'</span></div>';}
-$("scanFactorBody").innerHTML='<div class="f-head"><span class="stk">'+top.name+'</span><span class="badge amber">'+stratName(top.hits[0].key).name+'</span></div><div class="f-rows">'
+$("scanFactorBody").innerHTML='<div class="f-head" data-code="'+top.code+'"><span class="stk">'+top.name+'</span><span class="badge amber">'+stratName(top.hits[0].key).name+'</span></div><div class="f-rows">'
 +srow("资金",40,top.scores.capital,"量比 "+f2(top.vr)+" · 成交额 "+f2(top.turnover/1e8)+" 亿")
 +srow("日周月",25,top.scores.dwm,"均线多头程度")
 +srow("题材",20,top.scores.theme,"涨幅榜第 "+top.rank+" 位 · 热度近似")
@@ -2393,12 +2405,22 @@ if(v.type==="当天T"){return "day";}
 return "hold";
 }
 var holdFilter="all";
+var statusFilter="all";
+function holdStatusKey(sellTrig,broken,buyTrig,distSell,nearBuy){
+if(sellTrig){return "sell";}
+if(broken){return "brk";}
+if(buyTrig){return "buy";}
+if(distSell<=1.5||nearBuy){return "near";}
+return "quiet";
+}
 function applyHoldFilter(){
 var rows=document.querySelectorAll("#holdBody .hrow");
-for(var i=0;i<rows.length;i++){rows[i].style.display=(holdFilter==="all"||rows[i].getAttribute("data-v")===holdFilter)?"":"none";}
+for(var i=0;i<rows.length;i++){var okV=(holdFilter==="all"||rows[i].getAttribute("data-v")===holdFilter);var okS=(statusFilter==="all"||rows[i].getAttribute("data-s")===statusFilter);rows[i].style.display=(okV&&okS)?"":"none";}
 var c={wave:0,day:0,hold:0};
 for(var k=0;k<HOLDINGS.length;k++){var key=holdVerdictKey(HOLDINGS[k].code);if(c[key]!==undefined){c[key]++;}}
 if($("hfAll")){$("hfAll").textContent=HOLDINGS.length;$("hfWave").textContent=c.wave;$("hfDay").textContent=c.day;$("hfHold").textContent=c.hold;}
+var hint=document.querySelector("#holdFilter .hf-hint");
+if(hint){hint.textContent=statusFilter==="all"?"点任意持仓行 → 看个股详情":("状态筛选 · "+({sell:"冲高卖出",buy:"回落接回",brk:"破位不接",near:"接近触发"})[statusFilter]+" · 再点模块卡取消");}
 }
 function drillToStock(code){
 if(!code){return;}
@@ -2430,6 +2452,35 @@ drillWire("rTomo");
 drillWire("eventLog");
 drillWire("scanEvents");
 drillWire("poolBody");
+drillWire("flowChips");
+drillWire("scanFactorBody");
+function statusWire(id,f){
+var el=$(id);
+if(!el){return;}
+el.addEventListener("click",function(){
+statusFilter=(statusFilter===f)?"all":f;
+applyHoldFilter();
+var hb=$("holdBody");
+if(hb&&hb.scrollIntoView){hb.scrollIntoView({behavior:"smooth",block:"start"});}
+});
+}
+statusWire("modSellCard","sell");
+statusWire("modBuyCard","buy");
+statusWire("modBreakCard","brk");
+statusWire("sbSellBox","sell");
+statusWire("sbBuyBox","buy");
+var stratFilter="all";
+var scards=document.querySelectorAll("#stratCol [data-strat]");
+for(var sf=0;sf<scards.length;sf++){scards[sf].addEventListener("click",function(){
+var key=this.getAttribute("data-strat");
+stratFilter=(stratFilter===key)?"all":key;
+var items=document.querySelectorAll("#scanEvents .event");
+for(var it=0;it<items.length;it++){var ds=items[it].getAttribute("data-strats");if(ds===null){continue;}items[it].style.display=(stratFilter==="all"||ds.indexOf(stratFilter)>=0)?"":"none";}
+var all2=document.querySelectorAll("#stratCol [data-strat]");
+for(var y=0;y<all2.length;y++){all2[y].style.outline=(all2[y]===this&&stratFilter!=="all")?"1px solid var(--green)":"";}
+var se=$("scanEvents");
+if(se&&se.scrollIntoView){se.scrollIntoView({behavior:"smooth",block:"start"});}
+});}
 })();
 
 /* ============ WIRING ============ */
