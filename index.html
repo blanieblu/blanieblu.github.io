@@ -547,6 +547,69 @@ body{overflow-x:clip}
 .pool-row{font-size:10.5px;padding:4px 0}
 .scan-status-row{font-size:11px}
 }
+
+/* 改版3（2026-11-28 用户反馈：空隙太多）：再压缩一轮——间距、内边距、行高全面收紧，贴参考图密度 */
+@media(max-width:560px){
+.wrap{padding:6px max(6px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.banner{padding:6px 8px;gap:4px 10px}
+.term{width:32px;height:32px;font-size:14px;border-radius:7px}
+.b-title h1{font-size:15px}
+.status{font-size:10.5px;margin-top:2px}
+.pill{font-size:10px;margin-top:3px;padding:1px 6px}
+.h-mid .num{font-size:20px}
+.h-mid .s-line{font-size:10px;margin-top:1px}
+.h-right{gap:2px;min-width:86px}
+.h-right .k{font-size:10px}
+.h-right .v{font-size:14px}
+.tabbar{margin-top:6px;padding:4px 0 6px;gap:5px}
+.tab-btn{min-height:30px;font-size:12px;padding:5px 8px}
+.card{padding:6px}
+.card-title{font-size:10.5px;margin:0 0 4px}
+#panel-t{gap:4px}
+#actionCard{margin-top:4px}
+#actionBody{grid-template-columns:1fr 1fr 1fr;gap:0 8px}
+.act-item{font-size:10px;padding:3px 0;gap:4px}
+.act-tag{font-size:9px;padding:0 4px}
+.mods-strip{padding:2px 6px}
+.mod-row{flex-wrap:nowrap;align-items:flex-start;padding:4px 0;gap:3px 5px}
+.mod-row .glyph{width:18px;height:18px;font-size:10px}
+.mr-top b{font-size:11px}
+.mr-line{font-size:9px;line-height:1.35}
+.mr-count{width:auto;font-size:9px;padding-top:2px}
+.mr-bar{margin-top:2px}
+.chips{gap:4px;margin-bottom:2px}
+.chip{padding:4px 5px}
+.chip .ct{font-size:10.5px}
+.chip .cs{font-size:9px;margin-top:0}
+.flow{margin:5px 0 0}
+.node .circ{width:26px;height:26px;font-size:10.5px}
+.node::before{top:12px}
+.node .nn{font-size:8.5px;margin-top:3px}
+.node .ns{font-size:8px}
+.stat-boxes{gap:4px;margin-top:5px}
+.sbox{padding:4px 5px}
+.sbox .v{font-size:13px}
+.f-rows{gap:4px;margin-top:5px}
+.f-total{margin-top:5px;padding-top:5px}
+.sc-row{padding:1px 0}
+#eventLog{max-height:188px}
+.event{padding:3px 0}
+.hold-grid{gap:4px}
+.hrow{padding:5px 7px}
+.hr-l2{margin-top:1px}
+.hr-l3{margin-top:2px;font-size:10px;gap:3px 10px}
+.hrow .hc-name{font-size:13px}
+.hr-price .p{font-size:14px}
+.tomo-item{padding:5px 6px}
+.log{max-height:84px}
+#panel-scan{gap:4px}
+#stratCol{gap:4px}
+#stratCol .card{padding:5px 6px}
+#stratCol .mod-foot{margin-top:3px}
+.pool-row{padding:3px 0}
+footer{margin-top:8px;font-size:10px;line-height:1.6}
+#btnRefresh{padding:10px 16px;font-size:13px;min-height:42px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -592,7 +655,7 @@ body{overflow-x:clip}
 <!-- MODULES STRIP -->
 <section class="card mods-strip">
 
-<div class="mod-row"><span class="glyph g-blue">预</span><div class="mr-main"><div class="mr-top"><b>做T规则</b><span class="badge">生效中</span></div><div class="mr-line">卖点 = 昨收 +2.5% · 买点 = 昨低附近 · 跌破前低不接 · 覆盖 13 只</div></div></div>
+<div class="mod-row"><span class="glyph g-blue">预</span><div class="mr-main"><div class="mr-top"><b>做T规则</b><span class="badge">生效中</span></div><div class="mr-line">卖点 昨收+2.5% · 买点 昨低附近 · 破前低不接 · 覆盖13只</div></div></div>
 
 <div class="mod-row"><span class="glyph g-pink">盯</span><div class="mr-main"><div class="mr-top"><b>实时盯盘</b><span class="badge" id="modFeedBadge">连接中</span></div><div class="mr-line" id="modFeedNote">等待首轮数据…</div><div class="bar b-pink mr-bar"><i id="modFeedBar" style="width:0%"></i></div></div><span class="mr-count">已刷新 <b id="modFeedCount">0</b> 轮</span></div>
 
