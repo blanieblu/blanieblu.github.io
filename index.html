@@ -765,6 +765,11 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 #panel-scan>.split{display:flex!important;flex-direction:column;gap:4px!important}
 .stat-boxes{grid-template-columns:repeat(4,1fr)!important}
 }
+
+/* 改版9.1（2026-11-28：修页签切换失效）：改版9 给 #panel-t/#panel-scan 上了 display:flex!important，把 hidden 属性的隐藏效果盖住了——两个面板常驻叠加，切页签看起来没反应。本规则让 hidden 面板强制不显示（优先级高于上面的 display 规则） */
+@media(max-width:560px){
+#panel-t[hidden],#panel-scan[hidden],#panel-stock[hidden]{display:none!important}
+}
 </style>
 </head>
 <body>
