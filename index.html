@@ -856,6 +856,13 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 #panel-t>.split>section:nth-of-type(2){order:10!important}
 #panel-t>footer{order:11!important}
 }
+
+/* 改版13（2026-11-28：链接版实时触发去重融合）：实时触发速览与下方 EVENT LOG 是同一批触发——速览保留在前部位置，每条补上 EVENT 的依据文本（可点穿透不变）；下方 EVENT LOG 卡整卡撤掉 */
+#panel-t>.trio>section:nth-of-type(2){display:none!important}
+.act-main{min-width:0}
+.act-basis{display:block;font-size:10px;color:var(--ink3);line-height:1.45;margin-top:1px}
+#actionCard .act-item{cursor:pointer}
+.tp-review{margin-top:8px;padding:7px 9px;border:1px dashed var(--line2);border-radius:8px;font-size:11px;color:var(--ink2);line-height:1.6}
 </style>
 </head>
 <body>
@@ -895,7 +902,7 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 
 <!-- ACTION · 今日动作（手机优先改版 2026-11-28） -->
 <section class="card" id="actionCard">
-<p class="card-title"><span>实时触发速览 · 已触发优先</span><span id="actionState">等待行情…</span></p>
+<p class="card-title"><span>实时触发速览 · 每个信号都有依据</span><span id="actionState">等待行情…</span></p>
 <div id="actionBody"><div class="empty-state">行情到达后 · 需要卖、接、避开的票会排在这里</div></div>
 </section>
 
@@ -1563,14 +1570,16 @@ entries.sort(function(a,b){return (a.rank-b.rank)||(a.dist-b.dist);});
 for(var ei=0;ei<entries.length;ei++){cards+=entries[ei].html;}
 $("holdBody").innerHTML=cards;
 applyHoldFilter();
-/* action area · 今日动作 */
+/* action area · 实时触发速览（与 EVENT LOG 融合：每条带依据） */
 var actOrder={sell:0,brk:1,buy:2,near:3};
 acts.sort(function(a,b){return actOrder[a.cls]-actOrder[b.cls];});
+var evMap={};
+for(var em=0;em<events.length;em++){var evk=events[em];var ekey=evk.code+"|"+(evk.cls==="purple"?"brk":(evk.cls==="green"?"buy":"sell"));evMap[ekey]=evk.basis;}
 if(acts.length){
 var ah="";
 var actShow=Math.min(acts.length,8);
-for(var ai=0;ai<actShow;ai++){ah+='<div class="act-item" data-code="'+(acts[ai].code||"")+'"><span class="act-tag '+acts[ai].cls+'">'+acts[ai].tag+'</span><span>'+acts[ai].txt+'</span></div>';}
-if(acts.length>actShow){ah+='<div class="act-item act-more">还有 '+(acts.length-actShow)+' 只同样触发 · 见下方持仓与 EVENT LOG</div>';}
+for(var ai=0;ai<actShow;ai++){var ab=evMap[acts[ai].code+"|"+acts[ai].cls];ah+='<div class="act-item" data-code="'+(acts[ai].code||"")+'"><span class="act-tag '+acts[ai].cls+'">'+acts[ai].tag+'</span><span class="act-main">'+acts[ai].txt+(ab?'<span class="act-basis">'+ab+'</span>':"")+'</span></div>';}
+if(acts.length>actShow){ah+='<div class="act-item act-more">还有 '+(acts.length-actShow)+' 只同样触发 · 见下方持仓</div>';}
 $("actionBody").innerHTML=ah;
 $("actionState").textContent=acts.length+" 项 · "+timeHM+" 更新";
 }else{
@@ -2256,17 +2265,56 @@ var s=0;
 for(var i=n-14;i<n;i++){var b=bars[i],p=bars[i-1];s+=Math.max(b.h-b.l,Math.abs(b.h-p.c),Math.abs(b.l-p.c));}
 return s/14;
 }
+function calibrateAndReview(){
+var bandCands=[0.10,0.15,0.20,0.25,0.30,0.40,0.50,0.60];
+var buyCands=[1.000,1.005,1.010,1.015,1.020,1.030,1.040,1.050];
+var sellHits={},buyHits={},tot=0;
+for(var ci=0;ci<bandCands.length;ci++){sellHits[bandCands[ci]]=0;}
+for(var cj=0;cj<buyCands.length;cj++){buyHits[buyCands[cj]]=0;}
+var perStock=[];
+for(var i=0;i<HOLDINGS.length;i++){
+var bars=HB[HOLDINGS[i].code];
+if(!bars||bars.length<40){continue;}
+perStock.push(bars);
+var n=bars.length;
+for(var d=n-20;d<n;d++){
+var atr=atr14(bars.slice(0,d));
+if(!atr){continue;}
+var pc=bars[d-1].c,pl=bars[d-1].l;
+tot++;
+for(var c2=0;c2<bandCands.length;c2++){var bk=bandCands[c2];if(bars[d].h>=pc*(1+Math.max(0.015,bk*atr/pc))){sellHits[bk]++;}}
+for(var c3=0;c3<buyCands.length;c3++){if(bars[d].l<=pl*buyCands[c3]){buyHits[buyCands[c3]]++;}}
+}
+}
+function pick(cands,hits){
+var chosen=cands[cands.length-1];
+for(var k=0;k<cands.length;k++){if(tot&&hits[cands[k]]/tot>=0.80){chosen=cands[k];break;}}
+return chosen;
+}
+var bandK=pick(bandCands,sellHits),buyMult=pick(buyCands,buyHits);
+var ySell=0,yBuy=0,yTot=0;
+for(var s2=0;s2<perStock.length;s2++){
+var b2=perStock[s2],n2=b2.length,atr2=atr14(b2.slice(0,n2-1));
+if(!atr2){continue;}
+var pc2=b2[n2-2].c,pl2=b2[n2-2].l,last2=b2[n2-1];
+yTot++;
+if(last2.h>=pc2*(1+Math.max(0.015,bandK*atr2/pc2))){ySell++;}
+if(last2.l<=pl2*buyMult){yBuy++;}
+}
+return {bandK:bandK,buyMult:buyMult,sellRate:tot?(sellHits[bandK]/tot*100):0,buyRate:tot?(buyHits[buyMult]/tot*100):0,tot:tot,ySell:ySell,yBuy:yBuy,yTot:yTot};
+}
 function renderTomorrowPlan(){
 try{
 var el=$("rTomo");if(!el){return;}
+var cal=calibrateAndReview();
 var rows=[];
 for(var i=0;i<HOLDINGS.length;i++){
 var h=HOLDINGS[i],bars=HB[h.code],v=HV[h.code];
 if(!bars||bars.length<20){continue;}
 var n=bars.length,last=bars[n-1],prev=bars[n-2];
 var atr=atr14(bars);
-var sell=atr?last.c*(1+0.4*atr/last.c):last.c*1.025;
-var buy=last.l*1.01;
+var sell=atr?last.c*(1+Math.max(0.015,cal.bandK*atr/last.c)):last.c*1.025;
+var buy=last.l*cal.buyMult;
 var q=Q[h.code];
 var pct=q?q.pct:0;
 var broken=last.c<prev.l;
@@ -2282,11 +2330,12 @@ rows.push({code:h.code,name:h.name,pri:pri,priCls:priCls,sell:sell,buy:buy,stop:
 if(!rows.length){return;}
 var ord={first:0,watch:1,hold:2};
 rows.sort(function(a,b){return ord[a.priCls]-ord[b.priCls];});
-var hh='<div class="tp-cap">逐只明日计划 · 卖点按波动率定带（0.4×ATR）· 买点 = 昨低 ×1.01 · 跌破昨低不接 · 与 App 明日关注同口径 · 点任意一行看个股详情</div>';
+var hh='<div class="tp-cap">逐只明日计划 · 卖点带宽与买点乘数由近 20 日回测自动校准（当前带宽系数 '+cal.bandK+' · 买点 ×'+cal.buyMult+' · 最小带宽 1.5%）· 跌破昨低不接 · 与 App 明日关注同口径 · 点任意一行看个股详情</div>';
 for(var j=0;j<rows.length;j++){var r=rows[j];
 hh+='<div class="tp-row" data-code="'+r.code+'"><div class="tp-l1"><b>'+r.name+'</b><span class="tp-pri '+r.priCls+'">'+r.pri+'</span><span class="tp-pct '+(r.pct>=0?"r":"g")+'">'+(r.pct>=0?"+":"")+f2(r.pct)+'%</span></div><div class="tp-l2">卖 <b>'+f2(r.sell)+'</b> · 买 <b>'+f2(r.buy)+'</b> · 不接线 <b>'+f2(r.stop)+'</b></div><div class="tp-l3">'+r.act+'</div></div>';}
+if(cal.yTot){hh+='<div class="tp-review">昨日复盘 · 卖点命中 '+cal.ySell+'/'+cal.yTot+' · 买点命中 '+cal.yBuy+'/'+cal.yTot+'<br>滚动 20 日回测（'+cal.tot+' 个股票日）· 卖点触达 '+f2(cal.sellRate)+'% · 买点触达 '+f2(cal.buyRate)+'% · 参数每日按回测自动校准，朝 80% 触达目标修正</div>';}
 el.innerHTML=hh;
-var bd=$("rTomoBadge");if(bd){bd.textContent="实时计算";}
+var bd=$("rTomoBadge");if(bd){bd.textContent="实时计算 · 同 App 口径";}
 }catch(e){}
 }
 function holdVerdictKey(code){
