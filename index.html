@@ -887,6 +887,13 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 .tab-btn .tb-dot{position:absolute!important;left:8px!important;top:9px!important}
 .tb-sub{display:block!important;font-size:8.5px!important;letter-spacing:.03em!important;margin-top:0!important;white-space:nowrap!important}
 }
+
+/* 改版20（2026-11-28：触发速览补操作状态）：原速览只有名称+价格，现按 App 的样子给每条补一行明确的操作状态（冲高卖出·已触发 / 回落接回·已触发 / 破位不接·已触发 / 接近卖点·待触发 / 接近买点·待触发），颜色与左侧标签一致 */
+.act-state{display:block;font-size:10px;font-weight:700;margin-top:1px}
+.act-state.sell{color:var(--red2)}
+.act-state.brk{color:var(--purple)}
+.act-state.buy{color:var(--green)}
+.act-state.near{color:var(--amber)}
 </style>
 </head>
 <body>
@@ -1602,7 +1609,7 @@ for(var em=0;em<events.length;em++){var evk=events[em];var ekey=evk.code+"|"+(ev
 if(acts.length){
 var ah="";
 var actShow=Math.min(acts.length,8);
-for(var ai=0;ai<actShow;ai++){var ab=evMap[acts[ai].code+"|"+acts[ai].cls];ah+='<div class="act-item" data-code="'+(acts[ai].code||"")+'"><span class="act-tag '+acts[ai].cls+'">'+acts[ai].tag+'</span><span class="act-main">'+acts[ai].txt+(ab?'<span class="act-basis">'+ab+'</span>':"")+'</span></div>';}
+for(var ai=0;ai<actShow;ai++){var ab=evMap[acts[ai].code+"|"+acts[ai].cls];var stateMap={"卖":"冲高卖出 · 已触发","破位":"破位不接 · 已触发","接":"回落接回 · 已触发","近卖点":"接近卖点 · 待触发","近买点":"接近买点 · 待触发"};var ast=stateMap[acts[ai].tag]||"";ah+='<div class="act-item" data-code="'+(acts[ai].code||"")+'"><span class="act-tag '+acts[ai].cls+'">'+acts[ai].tag+'</span><span class="act-main">'+acts[ai].txt+(ast?'<span class="act-state '+acts[ai].cls+'">'+ast+'</span>':"")+(ab?'<span class="act-basis">'+ab+'</span>':"")+'</span></div>';}
 if(acts.length>actShow){ah+='<div class="act-item act-more">还有 '+(acts.length-actShow)+' 只同样触发 · 见下方持仓</div>';}
 $("actionBody").innerHTML=ah;
 $("actionState").textContent=acts.length+" 项 · "+timeHM+" 更新";
