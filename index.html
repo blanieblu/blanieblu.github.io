@@ -1933,14 +1933,14 @@ document.body.appendChild(sc);
 }
 function stockQuoteDone(q,code){
 stockSetState(q?"行情已到 · 拉 K 线…":"行情未到 · 拉 K 线…");
-stockLog("行情"+(q?("已到 · "+(q.name||"")+" "+f2(q.price)):"未到")+" · 开始拉东方财富 K 线");
-fetchJSON(klineUrl(code,200),10000).then(emBars).catch(function(err){stockLog("东方财富 K 线失败 · "+((err&&err.message)||err));return [];}).then(function(bars){
-if(bars.length>=65){stockLog("东方财富 K 线 "+bars.length+" 根 · 渲染中");stockRenderSafe(q,code,bars);return;}
-stockLog("东方财富 K 线 "+bars.length+" 根 · 不足 65 · 换腾讯备用源");
-stockSetState("东方财富 K 线不足 · 换腾讯备用源…");
+stockLog("行情"+(q?("已到 · "+(q.name||"")+" "+f2(q.price)):"未到")+" · 开始拉腾讯 K 线");
 fetchJSON("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+prefix(code)+code+",day,,,200,qfq",12000).then(function(j){return txBars(j,{code:code});}).catch(function(err){stockLog("腾讯 K 线失败 · "+((err&&err.message)||err));return [];}).then(function(tb){
-stockLog("腾讯 K 线 "+tb.length+" 根 · 渲染中");
-stockRenderSafe(q,code,tb);
+if(tb.length>=65){stockLog("腾讯 K 线 "+tb.length+" 根 · 渲染中");stockRenderSafe(q,code,tb);return;}
+stockLog("腾讯 K 线 "+tb.length+" 根 · 不足 65 · 换东方财富备用源");
+stockSetState("腾讯 K 线不足 · 换东方财富备用源…");
+fetchJSON(klineUrl(code,200),10000).then(emBars).catch(function(err){stockLog("东方财富 K 线失败 · "+((err&&err.message)||err));return [];}).then(function(bars){
+stockLog("东方财富 K 线 "+bars.length+" 根 · 渲染中");
+stockRenderSafe(q,code,bars);
 });
 });
 }
