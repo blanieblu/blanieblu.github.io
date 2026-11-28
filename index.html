@@ -820,6 +820,42 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 #panel-t>.split>section:nth-of-type(2){order:10!important}
 #panel-t>footer{order:11!important}
 }
+
+/* 改版13（2026-11-28 语音反馈）：① 每只持仓行内加「判定依据」行，分析依据跟着股票走；② 三个页签卡放宽间距、不再挤；③ 模块条与 LIVE FLOW 移到复盘区之后——先看触发速览/持仓/明日关注这些要动手的数据，规则与状态汇总放后面；④ 实时触发速览改紧凑两列小卡（原来整行拉宽、信息只在左边）；⑤ 明日关注改实时逐只计划（卖/买/不接线+优先级+触发条件，与 App 同口径，替代静态快照条目）；⑥ 战法扫描在正式信号下方加「接近信号」观察名单（命中战法但总分 50–60），并注明正式信号少是因为门槛、不是被截断 */
+.hr-l4{font-size:10.5px;color:var(--ink2);line-height:1.55;margin-top:2px;border-top:1px dashed rgba(27,39,66,.7);padding-top:3px}
+.tp-cap{grid-column:1/-1;font-size:10.5px;color:var(--ink3);line-height:1.5}
+.tp-row{grid-column:1/-1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;cursor:pointer}
+.tp-l1{display:flex;gap:6px;align-items:center;font-size:12.5px}
+.tp-pri{font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;border:1px solid var(--line2);color:var(--ink2)}
+.tp-pri.first{color:var(--red2);border-color:rgba(255,92,92,.5)}
+.tp-pri.watch{color:var(--amber);border-color:rgba(245,184,61,.5)}
+.tp-pct{margin-left:auto;font-family:var(--mono);font-size:11.5px}
+.tp-pct.r{color:var(--red2)}
+.tp-pct.g{color:var(--green)}
+.tp-l2{font-size:11.5px;color:var(--ink2);margin-top:2px;font-family:var(--mono)}
+.tp-l3{font-size:10.5px;color:var(--ink3);margin-top:1px}
+.near-cap{font-size:11px;color:var(--ink3);margin:8px 0 4px}
+.event.near{opacity:.78}
+.hit.nearhit{background:rgba(245,184,61,.15);color:var(--amber)}
+@media(max-width:560px){
+.tabbar{gap:6px!important;padding:6px 0 4px!important}
+.tab-btn{padding:9px 4px 8px!important;border-radius:12px!important;font-size:13.5px!important}
+.tb-sub{font-size:10px!important;margin-top:2px!important}
+#actionBody{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}
+#actionBody .empty-state,#actionBody .act-more{grid-column:1/-1}
+.act-item{border:1px solid var(--line)!important;background:var(--panel2);border-radius:7px;padding:5px 7px!important;margin-top:0!important;cursor:pointer}
+#actionCard{order:1!important}
+#panel-t>.holdings{order:2!important}
+#panel-t>.split>section:nth-of-type(1){order:3!important}
+#panel-t>.trio>section:nth-of-type(1){order:4!important}
+#panel-t>.trio>section:nth-of-type(4){order:5!important}
+#panel-t>.trio>section:nth-of-type(2){order:6!important}
+#panel-t>.trio>section:nth-of-type(3){order:7!important}
+#panel-t>.mods-strip{order:8!important}
+#liveFlowCard{order:9!important}
+#panel-t>.split>section:nth-of-type(2){order:10!important}
+#panel-t>footer{order:11!important}
+}
 </style>
 </head>
 <body>
@@ -1358,6 +1394,7 @@ else{PL[h.code]={low:null,est:true,tried:true};}
 .then(function(){pending--;if(pending===0){
 addLog('<span class="lt">'+nowHMS()+'</span> 昨低补齐 <span class="lg">'+okCount+'/13</span>'+(okCount<13?' · 其余买点按昨收×0.97 <span class="la">估算</span>':'（东方财富日K）'));
 renderQuotes(lastTs);
+renderTomorrowPlan();
 }});
 }
 for(var i=0;i<HOLDINGS.length;i++){one(HOLDINGS[i]);}
@@ -1436,6 +1473,7 @@ cardHtml='<div class="hrow '+rowCls+'" data-code="'+h.code+'" data-v="'+holdVerd
 +'<div class="hr-l1"><span class="hc-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span><span class="st '+stCls+'">'+status+'</span><span class="hr-price"><span class="p">'+f2(q.price)+'</span><span class="'+(q.pct>=0?"chg-up":"chg-down")+'">'+(zt?'<span class="zt">涨停</span>':"")+(q.pct>=0?"+":"")+f2(q.pct)+'%</span></span></div>'
 +'<div class="hr-l2"><span>卖点 <b>'+f2(sell)+'</b> <span class="d-sell">'+(sellTrig?("已过 +"+f2((q.price-sell)/sell*100)+"%"):("还差 "+f2(distSell)+"%"))+'</span></span><span>买点 <b>'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber)">估算</span>':"")):"计算中")+'</b>'+(distBuy!==null?(' <span class="d-buy">'+(buyTrig?"已触及":("距 "+f2(distBuy)+"%"))+'</span>'):"")+'</span><span class="hr-verdict">'+verdictChip(h.code)+'</span></div>'
 +'<div class="hr-l3">高 <b>'+f2(q.high)+'</b> · 低 <b>'+f2(q.low)+'</b> · 昨收 <b>'+f2(q.prevClose)+'</b> · 昨低 <b>'+((pl&&pl.low)?f2(pl.low):"—")+'</b> · '+(h.shares?h.shares.toLocaleString("en-US")+" 股":"股数未记录")+' · 成本 '+(h.cost?f2(h.cost):"未记录")+' · 浮亏 '+(floatPL!==null?fmtMoney(floatPL):"未记录")+' · 今日 '+(dayPL!==null?fmtMoney(dayPL):"未记录")+'</div>'
++rowBasis(h.code)
 +'</div>';
 }
 entries.push({rank:rank,dist:distKey,html:cardHtml});
@@ -1443,11 +1481,11 @@ chips.push({name:h.name,pct:q.pct,zt:zt,price:q.price});
 if(sellTrig){events.push({t:timeHM,cls:"",label:"命中",title:h.name+" · 冲高卖出",basis:"依据 · 现价 "+f2(q.price)+" 过卖点 "+f2(sell)+"（昨收 "+f2(q.prevClose)+" ×1.025）",pct:q.pct});}
 if(broken){events.push({t:timeHM,cls:"purple",label:"不接",title:h.name+" · 破位不接",basis:"依据 · 现价 "+f2(q.price)+" 跌破昨低 "+f2(pl.low)+" · 按规则不接",pct:q.pct});}
 else if(buyTrig){events.push({t:timeHM,cls:"green",label:"接回",title:h.name+" · 回落接回",basis:"依据 · 现价 "+f2(q.price)+" 触买点 "+f2(buy)+(buyEst?"（昨收×0.97 估算）":"（昨低 "+f2(pl.low)+" ×1.005）")+" · 未破昨低",pct:q.pct});}
-if(sellTrig){acts.push({cls:"sell",tag:"卖",txt:'<b>'+h.name+'</b> · '+f2(q.price)});}
-if(broken){acts.push({cls:"brk",tag:"破位",txt:'<b>'+h.name+'</b> · '+f2(q.price)});}
-else if(buyTrig){acts.push({cls:"buy",tag:"接",txt:'<b>'+h.name+'</b> · '+f2(q.price)});}
-if(!sellTrig&&distSell<=1.5){acts.push({cls:"near",tag:"近卖点",txt:'<b>'+h.name+'</b> · 距 '+f2(distSell)+'%'});}
-if(nearBuy){acts.push({cls:"near",tag:"近买点",txt:'<b>'+h.name+'</b> · 距 '+f2(distBuy)+'%'});}
+if(sellTrig){acts.push({code:h.code,cls:"sell",tag:"卖",txt:'<b>'+h.name+'</b> · '+f2(q.price)});}
+if(broken){acts.push({code:h.code,cls:"brk",tag:"破位",txt:'<b>'+h.name+'</b> · '+f2(q.price)});}
+else if(buyTrig){acts.push({code:h.code,cls:"buy",tag:"接",txt:'<b>'+h.name+'</b> · '+f2(q.price)});}
+if(!sellTrig&&distSell<=1.5){acts.push({code:h.code,cls:"near",tag:"近卖点",txt:'<b>'+h.name+'</b> · 距 '+f2(distSell)+'%'});}
+if(nearBuy){acts.push({code:h.code,cls:"near",tag:"近买点",txt:'<b>'+h.name+'</b> · 距 '+f2(distBuy)+'%'});}
 }
 /* banner */
 var dWan=delta/10000;
@@ -1531,7 +1569,7 @@ acts.sort(function(a,b){return actOrder[a.cls]-actOrder[b.cls];});
 if(acts.length){
 var ah="";
 var actShow=Math.min(acts.length,8);
-for(var ai=0;ai<actShow;ai++){ah+='<div class="act-item"><span class="act-tag '+acts[ai].cls+'">'+acts[ai].tag+'</span><span>'+acts[ai].txt+'</span></div>';}
+for(var ai=0;ai<actShow;ai++){ah+='<div class="act-item" data-code="'+(acts[ai].code||"")+'"><span class="act-tag '+acts[ai].cls+'">'+acts[ai].tag+'</span><span>'+acts[ai].txt+'</span></div>';}
 if(acts.length>actShow){ah+='<div class="act-item act-more">还有 '+(acts.length-actShow)+' 只同样触发 · 见下方持仓与 EVENT LOG</div>';}
 $("actionBody").innerHTML=ah;
 $("actionState").textContent=acts.length+" 项 · "+timeHM+" 更新";
@@ -1778,6 +1816,10 @@ var signals=[];
 for(var i=0;i<results.length;i++){if(results[i].total>=60&&results[i].hits.length>=1){signals.push(results[i]);}}
 signals.sort(function(a,b){return b.total-a.total;});
 if(signals.length>10){signals=signals.slice(0,10);}
+var near=[];
+for(var ni0=0;ni0<results.length;ni0++){if(results[ni0].total>=50&&results[ni0].total<60&&results[ni0].hits.length>=1){near.push(results[ni0]);}}
+near.sort(function(a,b){return b.total-a.total;});
+if(near.length>5){near=near.slice(0,5);}
 var resN=0;
 for(var r=0;r<signals.length;r++){if(signals[r].hits.length>=2){resN++;}}
 var outN=analyzed-signals.length;
@@ -1828,6 +1870,13 @@ eh+='<div class="event" data-code="'+sg.code+'"><span class="et">'+t+'</span><sp
 $("scanEvents").innerHTML=eh;
 }else{
 $("scanEvents").innerHTML='<div class="empty-state"><b>本轮无信号</b> · 前 '+analyzed+' 只候选无一同时满足「命中战法 + 总分 ≥60」</div>';
+}
+if(near.length){
+var nh='<div class="near-cap">'+(signals.length?'接近信号 · 命中战法但总分 50–60 未达标（观察名单，不算正式信号）':'本轮无正式信号 · 下面是接近的观察名单（命中战法但总分 50–60）')+'</div>';
+for(var ni=0;ni<near.length;ni++){var ng=near[ni];var nn=[];for(var nj=0;nj<ng.hits.length;nj++){nn.push(stratName(ng.hits[nj].key).name);}
+nh+='<div class="event near" data-code="'+ng.code+'"><span class="et">'+t+'</span><span class="hit nearhit">观察</span><div class="em"><div class="t1">'+ng.name+' <span style="color:var(--ink3);font-size:11px;font-family:var(--mono)">'+ng.code+'</span> · '+nn.join(" + ")+'</div><div class="t2">依据 · '+ng.hits[0].basis+' · 量比 '+f2(ng.vr)+'</div></div><span class="ep score">'+f2(ng.total)+' <small>分</small></span></div>';}
+if(!signals.length){$("scanEvents").innerHTML=nh;}
+else{$("scanEvents").innerHTML+=nh;}
 }
 /* factor: top signal */
 if(signals.length){
@@ -1899,6 +1948,7 @@ var w=0,d=0,n2=0,x=0;
 for(var k in HV){var v=HV[k];if(v.nodata){x++;}else if(v.type==="波段T"){w++;}else if(v.type==="当天T"){d++;}else{n2++;}}
 addLog('<span class="lt">'+nowHMS()+'</span> 持仓战法判定 · 波段T <span class="lg">'+w+'</span> · 当天T '+d+' · 不动 '+n2+(x?' · <span class="la">数据不足 '+x+'</span>':"")+' · 与 App 同口径（题材项手机端中性计分）');
 renderQuotes(lastTs);
+renderTomorrowPlan();
 }
 }
 function emBars(j){
@@ -1915,6 +1965,7 @@ for(var b2=0;b2<arr.length;b2++){var p2=arr[b2];tb.push({d:p2[0],o:parseFloat(p2
 return tb;
 }
 function useBars(h,bars){
+HB[h.code]=bars;
 try{
 if(bars.length>=65){
 var last=bars[bars.length-1];
@@ -2193,6 +2244,51 @@ stockSetState("已分析 · "+name);
 }
 
 /* ============ 持仓判定筛选 + 数据穿透（2026-11-28） ============ */
+function rowBasis(code){
+var v=HV[code];
+if(!v||v.nodata){return "";}
+return '<div class="hr-l4">判定依据 · 战法 <b>'+v.strat+'</b> · '+v.basis+'</div>';
+}
+var HB={};
+function atr14(bars){
+var n=bars.length;if(n<15){return null;}
+var s=0;
+for(var i=n-14;i<n;i++){var b=bars[i],p=bars[i-1];s+=Math.max(b.h-b.l,Math.abs(b.h-p.c),Math.abs(b.l-p.c));}
+return s/14;
+}
+function renderTomorrowPlan(){
+try{
+var el=$("rTomo");if(!el){return;}
+var rows=[];
+for(var i=0;i<HOLDINGS.length;i++){
+var h=HOLDINGS[i],bars=HB[h.code],v=HV[h.code];
+if(!bars||bars.length<20){continue;}
+var n=bars.length,last=bars[n-1],prev=bars[n-2];
+var atr=atr14(bars);
+var sell=atr?last.c*(1+0.4*atr/last.c):last.c*1.025;
+var buy=last.l*1.01;
+var q=Q[h.code];
+var pct=q?q.pct:0;
+var broken=last.c<prev.l;
+var pri,priCls,act;
+if(broken){pri="不动";priCls="hold";act="已破前低 · 按规则不接，等企稳再说";}
+else if(pct>=9.8){pri="先办";priCls="first";act="强势封板 · 明日冲到卖点先出一部分，余仓再看";}
+else if(pct>=5){pri="先办";priCls="first";act="大涨 · 冲高到卖点先卖，回落到买点再接回";}
+else if(v&&!v.nodata&&v.type==="波段T"){pri="盯着";priCls="watch";act="波段T · 冲高分批卖、回落分批接，不必一天做完";}
+else if(v&&!v.nodata&&v.type==="当天T"){pri="盯着";priCls="watch";act="当天T · 到卖点卖、到买点接，只做日内差价";}
+else{pri="不动";priCls="hold";act="无触发不动 · 到价再说";}
+rows.push({code:h.code,name:h.name,pri:pri,priCls:priCls,sell:sell,buy:buy,stop:last.l,act:act,pct:pct});
+}
+if(!rows.length){return;}
+var ord={first:0,watch:1,hold:2};
+rows.sort(function(a,b){return ord[a.priCls]-ord[b.priCls];});
+var hh='<div class="tp-cap">逐只明日计划 · 卖点按波动率定带（0.4×ATR）· 买点 = 昨低 ×1.01 · 跌破昨低不接 · 与 App 明日关注同口径 · 点任意一行看个股详情</div>';
+for(var j=0;j<rows.length;j++){var r=rows[j];
+hh+='<div class="tp-row" data-code="'+r.code+'"><div class="tp-l1"><b>'+r.name+'</b><span class="tp-pri '+r.priCls+'">'+r.pri+'</span><span class="tp-pct '+(r.pct>=0?"r":"g")+'">'+(r.pct>=0?"+":"")+f2(r.pct)+'%</span></div><div class="tp-l2">卖 <b>'+f2(r.sell)+'</b> · 买 <b>'+f2(r.buy)+'</b> · 不接线 <b>'+f2(r.stop)+'</b></div><div class="tp-l3">'+r.act+'</div></div>';}
+el.innerHTML=hh;
+var bd=$("rTomoBadge");if(bd){bd.textContent="实时计算";}
+}catch(e){}
+}
 function holdVerdictKey(code){
 var v=HV[code];
 if(!v||v.nodata){return "none";}
@@ -2233,6 +2329,8 @@ while(t&&t!==box){if(t.getAttribute&&t.getAttribute("data-code")){drillToStock(t
 });
 }
 drillWire("holdBody");
+drillWire("actionBody");
+drillWire("rTomo");
 drillWire("eventLog");
 drillWire("scanEvents");
 drillWire("poolBody");
