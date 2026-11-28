@@ -400,6 +400,49 @@ body{overflow-x:clip}
 .hv-day{background:rgba(88,166,255,.15);color:#58a6ff}
 .hv-no{background:rgba(139,148,158,.18);color:#9aa7b1}
 .hv-basis{flex:1 1 100%;color:var(--ink3);font-size:10.5px;line-height:1.45}
+
+/* 手机优先改版（2026-11-28）：动作区置顶、模块压成状态条、持仓按紧急程度排序、安静票紧凑行、战法卡单列 */
+#panel-t{display:flex;flex-direction:column}
+#actionCard{order:1;margin-top:12px;border-color:rgba(245,184,61,.45)}
+.mods-strip{order:2;margin-top:12px;padding-top:4px;padding-bottom:4px}
+.holdings{order:3}
+#liveFlowCard{order:4}
+#panel-t .trio{order:5}
+#panel-t .split{order:6}
+#panel-t footer{order:7}
+.act-item{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(27,39,66,.8);font-size:13px;color:var(--ink2)}
+.act-item:last-child{border-bottom:none;padding-bottom:2px}
+.act-item b{color:var(--ink)}
+.act-tag{flex:0 0 auto;font-size:11px;font-weight:800;padding:1px 8px;border-radius:4px;border:1px solid var(--ink3);color:var(--ink2);white-space:nowrap}
+.act-tag.sell{color:var(--red2);border-color:var(--red);background:rgba(255,77,109,.08)}
+.act-tag.brk{color:var(--purple);border-color:var(--purple);background:rgba(167,139,250,.08)}
+.act-tag.buy{color:var(--green);border-color:var(--green);background:rgba(46,230,168,.08)}
+.act-tag.near{color:var(--amber);border-color:var(--amber);background:rgba(245,184,61,.08)}
+.act-none{color:var(--ink3);font-size:12.5px;padding:2px 0}
+.mod-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(27,39,66,.8)}
+.mod-row:last-child{border-bottom:none}
+.mod-row .glyph{width:28px;height:28px;font-size:13px;border-radius:6px}
+.mod-row.active{background:rgba(245,184,61,.07);border-radius:8px;padding-left:6px;padding-right:6px;margin-left:-6px;margin-right:-6px}
+.mr-main{flex:1;min-width:0}
+.mr-top{display:flex;align-items:center;gap:8px}
+.mr-top b{font-size:13.5px}
+.mr-line{font-size:11.5px;color:var(--ink2);margin-top:1px;line-height:1.5}
+.mr-line.gray{color:var(--ink3)}
+.mr-count{font-size:11px;color:var(--ink3);white-space:nowrap}
+.mr-count b{font-family:var(--mono);color:var(--ink);font-size:12.5px}
+.mr-bar{margin-top:5px;height:4px}
+.hrow{grid-column:1/-1;display:flex;align-items:center;gap:8px 12px;border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:rgba(255,255,255,.015);flex-wrap:wrap;min-width:0}
+.hrow .hc-name{font-size:13.5px}
+.hr-price{display:flex;align-items:baseline;gap:6px}
+.hr-price .p{font-family:var(--mono);font-weight:800;font-size:16px;color:#fff}
+.hr-pts{display:flex;gap:3px 12px;font-size:11px;color:var(--ink2);flex-wrap:wrap}
+.hr-pts b{font-family:var(--mono);color:var(--ink)}
+.hr-verdict{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink2);margin-left:auto}
+@media(max-width:560px){
+#stratCol{grid-template-columns:1fr}
+#stratCol .mod-body{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:5px}
+#stratCol .mod-body p{margin:0}
+}
 </style>
 </head>
 <body>
@@ -436,49 +479,30 @@ body{overflow-x:clip}
 
 <div id="panel-t" role="tabpanel" aria-labelledby="tab-t">
 
-<!-- MODULES -->
-<div class="mods-grid">
-
-<section class="card">
-<div class="mod-head"><span class="glyph g-blue">预</span><h3>做T规则 <span class="en">RULES</span></h3><span class="sp"></span><span class="badge">生效中</span></div>
-<div class="mod-body"><p>价位按昨收 / 昨低自动算</p><p class="rule c-blue">卖点 = 昨收 +2.5% · 买点 = 昨日低点附近</p><p class="gray">2026-11-26 复盘定版 · 跌破前低不接</p></div>
-<div class="mod-foot"><span class="done">覆盖 <b>13</b> 只</span><div class="bar"><i style="width:100%"></i></div></div>
+<!-- ACTION · 今日动作（手机优先改版 2026-11-28） -->
+<section class="card" id="actionCard">
+<p class="card-title"><span>今日动作 · 先看这里</span><span id="actionState">等待行情…</span></p>
+<div id="actionBody"><div class="empty-state">行情到达后 · 需要卖、接、避开的票会排在这里</div></div>
 </section>
 
-<section class="card">
-<div class="mod-head"><span class="glyph g-pink">盯</span><h3>实时盯盘 <span class="en">LIVE FEED</span></h3><span class="sp"></span><span class="badge" id="modFeedBadge">连接中</span></div>
-<div class="mod-body"><p>腾讯公开行情 · 页面直连</p><p class="rule c-pink">每 30 秒刷新一轮</p><p class="gray" id="modFeedNote">等待首轮数据…</p></div>
-<div class="mod-foot"><span class="done">已刷新 <b id="modFeedCount">0</b> 轮</span><div class="bar b-pink"><i id="modFeedBar" style="width:0%"></i></div></div>
-</section>
+<!-- MODULES STRIP -->
+<section class="card mods-strip">
 
-<section class="card" id="modSellCard">
-<div class="mod-head"><span class="glyph g-amber">卖</span><h3>冲高卖出 <span class="en">SELL HIGH</span></h3><span class="sp"></span><span class="badge amber">实时</span></div>
-<div class="mod-body"><p>现价冲过卖点 · 整行高亮</p><p class="rule c-amber" id="modSellRule">等待行情…</p><p class="gray">卖点 = 昨收 ×1.025</p></div>
-<div class="mod-foot"><span class="done">已触发 <b id="modSellCount">—</b></span><div class="bar b-amber"><i id="modSellBar" style="width:0%"></i></div></div>
-</section>
+<div class="mod-row"><span class="glyph g-blue">预</span><div class="mr-main"><div class="mr-top"><b>做T规则</b><span class="badge">生效中</span></div><div class="mr-line">卖点 = 昨收 +2.5% · 买点 = 昨低附近 · 跌破前低不接 · 覆盖 13 只</div></div></div>
 
-<section class="card">
-<div class="mod-head"><span class="glyph g-green">接</span><h3>回落接回 <span class="en">BUY BACK</span></h3><span class="sp"></span><span class="badge">实时</span></div>
-<div class="mod-body"><p>回落到买点 · 未破昨低才接</p><p class="rule c-green" id="modBuyRule">等待行情…</p><p class="gray" id="modBuyNote">买点 = 昨低 ×1.005</p></div>
-<div class="mod-foot"><span class="done">已触发 <b id="modBuyCount">—</b></span><div class="bar b-green"><i id="modBuyBar" style="width:0%"></i></div></div>
-</section>
+<div class="mod-row"><span class="glyph g-pink">盯</span><div class="mr-main"><div class="mr-top"><b>实时盯盘</b><span class="badge" id="modFeedBadge">连接中</span></div><div class="mr-line" id="modFeedNote">等待首轮数据…</div><div class="bar b-pink mr-bar"><i id="modFeedBar" style="width:0%"></i></div></div><span class="mr-count">已刷新 <b id="modFeedCount">0</b> 轮</span></div>
 
-<section class="card">
-<div class="mod-head"><span class="glyph g-purple">破</span><h3>破位不接 <span class="en">NO CHASE</span></h3><span class="sp"></span><span class="badge">实时</span></div>
-<div class="mod-body"><p>现价跌破昨日低点 · 绝不接飞刀</p><p class="rule c-purple" id="modBreakRule">等待行情…</p><p class="gray">破位票即使回到买点也不接</p></div>
-<div class="mod-foot"><span class="done">破位 <b id="modBreakCount">—</b></span><div class="bar b-purple"><i id="modBreakBar" style="width:0%"></i></div></div>
-</section>
+<div class="mod-row" id="modSellCard"><span class="glyph g-amber">卖</span><div class="mr-main"><div class="mr-top"><b>冲高卖出</b><span class="badge amber">实时</span></div><div class="mr-line" id="modSellRule">等待行情…</div><div class="bar b-amber mr-bar"><i id="modSellBar" style="width:0%"></i></div></div><span class="mr-count">已触发 <b id="modSellCount">—</b></span></div>
 
-<section class="card">
-<div class="mod-head"><span class="glyph g-orange">盘</span><h3>收盘复盘 <span class="en">REVIEW</span></h3><span class="sp"></span><span class="badge idle" id="rModBadge">11-27 快照</span></div>
-<div class="mod-body"><p>对照最高最低 · 逐项打分</p><p class="rule c-orange" id="rModScore">卖点 13/13 · 买点 1/13 · 方向 4/13</p><p class="gray" id="rModDate">2026-11-27 收盘复盘 · 逻辑已修正</p></div>
-<div class="mod-foot"><span class="done">已处理 <b>13</b></span><div class="bar b-orange"><i style="width:100%"></i></div></div>
-</section>
+<div class="mod-row"><span class="glyph g-green">接</span><div class="mr-main"><div class="mr-top"><b>回落接回</b><span class="badge">实时</span></div><div class="mr-line" id="modBuyRule">等待行情…</div><div class="mr-line gray" id="modBuyNote">买点 = 昨低 ×1.005</div><div class="bar b-green mr-bar"><i id="modBuyBar" style="width:0%"></i></div></div><span class="mr-count">已触发 <b id="modBuyCount">—</b></span></div>
 
-</div>
+<div class="mod-row"><span class="glyph g-purple">破</span><div class="mr-main"><div class="mr-top"><b>破位不接</b><span class="badge">实时</span></div><div class="mr-line" id="modBreakRule">等待行情…</div><div class="bar b-purple mr-bar"><i id="modBreakBar" style="width:0%"></i></div></div><span class="mr-count">破位 <b id="modBreakCount">—</b></span></div>
+
+<div class="mod-row"><span class="glyph g-orange">盘</span><div class="mr-main"><div class="mr-top"><b>收盘复盘</b><span class="badge idle" id="rModBadge">11-27 快照</span></div><div class="mr-line" id="rModScore">卖点 13/13 · 买点 1/13 · 方向 4/13</div><div class="mr-line gray" id="rModDate">2026-11-27 收盘复盘 · 逻辑已修正</div></div></div>
+</section>
 
 <!-- LIVE FLOW -->
-<section class="card" style="margin-top:12px">
+<section class="card" id="liveFlowCard" style="margin-top:12px">
 <p class="card-title"><span>LIVE FLOW · 预 → 盯 → 卖 → 接 → 破 → 盘</span><span id="flowState" style="color:var(--amber)">连接中</span></p>
 <div class="chips" id="flowChips">
 <div class="chip"><div class="ct"><span>—</span></div><div class="cs">等待行情</div></div>
@@ -504,7 +528,7 @@ body{overflow-x:clip}
 
 <!-- HOLDINGS -->
 <section class="card holdings">
-<p class="card-title"><span>13 只持仓 · 实时</span><span id="holdState">等待行情…</span></p>
+<p class="card-title"><span>持仓 · 需要动作的在前</span><span id="holdState">等待行情…</span></p>
 <div id="holdErr"></div>
 <div class="hold-grid" id="holdBody">
 <div class="empty-state">正在拉取行情…</div>
@@ -939,13 +963,14 @@ return pct>=th;
 function renderQuotes(ts){
 lastTs=ts||lastTs;
 var cards="", sellN=0, buyN=0, breakN=0, ztN=0, nearN=0, delta=0, deltaKnown=0, totalMV=0;
+var entries=[], acts=[];
 var events=[], chips=[];
 var qd = quoteDate;
 var timeStr = lastTs.length>=14 ? (lastTs.substring(8,10)+":"+lastTs.substring(10,12)+":"+lastTs.substring(12,14)) : "—";
 var timeHM = lastTs.length>=12 ? (lastTs.substring(8,10)+":"+lastTs.substring(10,12)) : nowHM();
 for(var i=0;i<HOLDINGS.length;i++){
 var h=HOLDINGS[i], q=Q[h.code];
-if(!q){cards+='<div class="hcard"><div class="hc-top"><div><span class="hc-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span><div class="hc-sub">无数据</div></div></div></div>';continue;}
+if(!q){entries.push({rank:6,dist:0,html:'<div class="hcard"><div class="hc-top"><div><span class="hc-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span><div class="hc-sub">无数据</div></div></div></div>'});continue;}
 var sell=q.prevClose*1.025;
 var pl=PL[h.code];
 var buy=null, buyEst=false;
@@ -975,7 +1000,7 @@ var rowCls=sellTrig?"trig-sell":(buyTrig?"trig-buy":"");
 var distBuy=(buy!==null)?((q.price-buy)/buy*100):null;
 var dayPL=h.shares?(q.price-q.prevClose)*h.shares:null;
 var floatPL=(h.cost&&h.shares)?(q.price-h.cost)*h.shares:null;
-cards+='<div class="hcard '+rowCls+'">'
+var cardHtml='<div class="hcard '+rowCls+'">'
 +'<div class="hc-top"><div><span class="hc-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span>'
 +(q.mismatch?'<div style="color:var(--red2);font-size:11px">接口名称：'+q.name+' · 与清单不符</div>':"")
 +'<div class="hc-sub">'+(h.shares?h.shares.toLocaleString("en-US")+" 股":"股数未记录")+' · 成本 '+(h.cost?f2(h.cost)+" 元":"未记录")+' · 浮亏 '+(floatPL!==null?('<span class="'+(floatPL>0?"pos":(floatPL<0?"neg":""))+'">'+fmtMoney(floatPL)+'</span>'):"未记录")+'</div></div>'
@@ -991,10 +1016,32 @@ cards+='<div class="hcard '+rowCls+'">'
 +'<span>买点 <b>'+(buy!==null?(f2(buy)+(buyEst?' <span style="color:var(--amber);font-size:10.5px">估算</span>':"")):"计算中")+'</b>'+(distBuy!==null?(' <span class="d-buy">'+(buyTrig?"已触及":("距 "+f2(distBuy)+"%"))+'</span>'):"")+'<span>今日盈亏 '+(dayPL!==null?('<b class="'+(dayPL>0?"pos":(dayPL<0?"neg":""))+'">'+fmtMoney(dayPL)+'</b>'):'未记录')+'</span></div>'
 +verdictRow(h.code)
 +'</div>';
+var rank=5, distKey=999;
+if(sellTrig){rank=0;distKey=0;}
+else if(broken){rank=1;distKey=0;}
+else if(buyTrig){rank=2;distKey=0;}
+else if(distSell<=1.5){rank=3;distKey=distSell;}
+else if(nearBuy){rank=4;distKey=distBuy;}
+else{distKey=Math.min(distSell,(distBuy!==null?distBuy:999));}
+var quiet=(rank===5&&distSell>3&&(distBuy===null||distBuy>3));
+if(quiet){
+cardHtml='<div class="hrow">'
++'<div class="hr-name"><span class="hc-name">'+h.name+'</span><span class="stk-code">'+h.code+'</span></div>'
++'<div class="hr-price"><span class="p">'+f2(q.price)+'</span><span class="'+(q.pct>=0?"chg-up":"chg-down")+'">'+(q.pct>=0?"+":"")+f2(q.pct)+'%</span></div>'
++'<div class="hr-pts"><span>卖点 <b>'+f2(sell)+'</b> 还差 '+f2(distSell)+'%</span><span>买点 <b>'+(buy!==null?f2(buy):"计算中")+'</b>'+(distBuy!==null?(' 距 '+f2(distBuy)+'%'):"")+'</span></div>'
++'<div class="hr-verdict">'+verdictChip(h.code)+'</div>'
++'</div>';
+}
+entries.push({rank:rank,dist:distKey,html:cardHtml});
 chips.push({name:h.name,pct:q.pct,zt:zt,price:q.price});
 if(sellTrig){events.push({t:timeHM,cls:"",label:"命中",title:h.name+" · 冲高卖出",basis:"依据 · 现价 "+f2(q.price)+" 过卖点 "+f2(sell)+"（昨收 "+f2(q.prevClose)+" ×1.025）",pct:q.pct});}
 if(broken){events.push({t:timeHM,cls:"purple",label:"不接",title:h.name+" · 破位不接",basis:"依据 · 现价 "+f2(q.price)+" 跌破昨低 "+f2(pl.low)+" · 按规则不接",pct:q.pct});}
 else if(buyTrig){events.push({t:timeHM,cls:"green",label:"接回",title:h.name+" · 回落接回",basis:"依据 · 现价 "+f2(q.price)+" 触买点 "+f2(buy)+(buyEst?"（昨收×0.97 估算）":"（昨低 "+f2(pl.low)+" ×1.005）")+" · 未破昨低",pct:q.pct});}
+if(sellTrig){acts.push({cls:"sell",tag:"卖",txt:'<b>'+h.name+'</b> 已过卖点 '+f2(sell)+' · 现价 '+f2(q.price)});}
+if(broken){acts.push({cls:"brk",tag:"破位",txt:'<b>'+h.name+'</b> 跌破昨低 '+f2(pl.low)+' · 不接'});}
+else if(buyTrig){acts.push({cls:"buy",tag:"接",txt:'<b>'+h.name+'</b> 触及买点 '+f2(buy)+' · 现价 '+f2(q.price)});}
+if(!sellTrig&&distSell<=1.5){acts.push({cls:"near",tag:"近卖点",txt:'<b>'+h.name+'</b> 距卖点还差 '+f2(distSell)+'%'});}
+if(nearBuy){acts.push({cls:"near",tag:"近买点",txt:'<b>'+h.name+'</b> 距买点 '+f2(distBuy)+'% · 到位可接'});}
 }
 /* banner */
 var dWan=delta/10000;
@@ -1032,7 +1079,7 @@ $("modFeedBar").style.width=Math.min(100,refreshRounds*10)+"%";
 $("modSellCount").textContent=sellN+" / 13";
 $("modSellBar").style.width=(sellN/13*100)+"%";
 $("modSellRule").textContent=sellN>0?("今日 "+sellN+" 只已冲过卖点"):"暂无触发 · 盯紧临近卖点的";
-$("modSellCard").className="card"+(sellN>0?" active":"");
+$("modSellCard").className="mod-row"+(sellN>0?" active":"");
 $("flowSellNode").className="node"+(sellN>0?" hot":" done");
 $("flowSellNs").textContent="信号 "+sellN;
 $("modBuyCount").textContent=buyN+" / 13";
@@ -1067,8 +1114,22 @@ $("eventCount").textContent=events.length+" 条触发 · "+timeHM+" 更新";
 $("eventLog").innerHTML='<div class="empty-state">当前无触发 · 13 只均在卖点 / 买点区间内 · 数据时间 '+timeStr+'</div>';
 $("eventCount").textContent="0 条触发 · "+timeHM+" 更新";
 }
-/* holdings table */
+/* holdings table · 按紧急程度排序（手机优先改版）：已触发在前，安静票紧凑行 */
+entries.sort(function(a,b){return (a.rank-b.rank)||(a.dist-b.dist);});
+for(var ei=0;ei<entries.length;ei++){cards+=entries[ei].html;}
 $("holdBody").innerHTML=cards;
+/* action area · 今日动作 */
+var actOrder={sell:0,brk:1,buy:2,near:3};
+acts.sort(function(a,b){return actOrder[a.cls]-actOrder[b.cls];});
+if(acts.length){
+var ah="";
+for(var ai=0;ai<acts.length;ai++){ah+='<div class="act-item"><span class="act-tag '+acts[ai].cls+'">'+acts[ai].tag+'</span><span>'+acts[ai].txt+'</span></div>';}
+$("actionBody").innerHTML=ah;
+$("actionState").textContent=acts.length+" 项 · "+timeHM+" 更新";
+}else{
+$("actionBody").innerHTML='<div class="act-none">暂无需要动作的票 · 13 只都在区间内 · 按计划等触发</div>';
+$("actionState").textContent="无触发 · "+timeHM+" 更新";
+}
 /* factor: strongest holding */
 renderFactor(chips.length?chips[0].name:null);
 if(refreshRounds===1){addLog('<span class="lt">'+nowHMS()+'</span> <span class="lg">行情已连接</span> · 13 只 · 数据时间 '+timeStr);}
@@ -1384,6 +1445,12 @@ scanLog('<span class="lt">'+nowHMS()+'</span> <span class="lg">完工</span> · 
 /* ============ HOLDING VERDICTS （持仓战法判定 · 与 App 同一判定规则） ============ */
 var HV={}, hvDate="";
 var TREND_KEYS={trend:1,duck:1,nwave:1,box:1,peak:1};
+function verdictChip(code){
+var v=HV[code];
+if(!v){return '<span style="color:var(--ink3)">判定 计算中</span>';}
+if(v.nodata){return '<span class="hv-chip hv-no">判定</span><span>数据不足</span>';}
+return '<span class="hv-chip '+v.cls+'">'+v.type+'</span><span>总分 <b>'+f2(v.total)+'</b></span>';
+}
 function verdictRow(code){
 var v=HV[code];
 if(!v){return '<div class="hc-verdict"><span style="color:var(--ink3)">战法判定 · 计算中…</span></div>';}
