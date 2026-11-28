@@ -1905,7 +1905,12 @@ stockCur={code:code,name:nameHint||""};
 $("stockResults").innerHTML="";
 $("stockTitle").textContent="单只股票分析 · "+(nameHint?(nameHint+" "):"")+code;
 $("stockBody").innerHTML='<div class="empty-state">正在拉取行情与 K 线…</div>';
-stockSetState("分析中…");
+stockSetState("分析中 · 拉行情…");
+if(window.__stockWatch){clearTimeout(window.__stockWatch);}
+window.__stockWatch=setTimeout(function(){
+var wb=$("stockBody");
+if(wb&&wb.innerHTML.indexOf("正在拉取")>=0){wb.innerHTML='<div class="empty-state">拉取超时 · 行情接口无响应（多为网络问题）· 点「刷新」重试，或换一只试试</div>';stockSetState("拉取超时");}
+},45000);
 var sym=prefix(code)+code;
 var sc=document.createElement("script");
 sc.charset="gbk";
@@ -1922,12 +1927,19 @@ sc.src="https://qt.gtimg.cn/q="+sym+"&_t="+new Date().getTime();
 document.body.appendChild(sc);
 }
 function stockQuoteDone(q,code){
+stockSetState(q?"行情已到 · 拉 K 线…":"行情未到 · 拉 K 线…");
 fetchJSON(klineUrl(code,200),10000).then(emBars).catch(function(){return [];}).then(function(bars){
-if(bars.length>=65){stockRender(q,code,bars);return;}
+if(bars.length>=65){stockRenderSafe(q,code,bars);return;}
+stockSetState("东方财富 K 线不足 · 换腾讯备用源…");
 fetchJSON("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+prefix(code)+code+",day,,,200,qfq",12000).then(function(j){return txBars(j,{code:code});}).catch(function(){return [];}).then(function(tb){
-stockRender(q,code,tb);
+stockRenderSafe(q,code,tb);
 });
 });
+}
+function stockRenderSafe(q,code,bars){
+if(window.__stockWatch){clearTimeout(window.__stockWatch);}
+try{stockRender(q,code,bars);}
+catch(e){$("stockBody").innerHTML='<div class="empty-state">分析计算出错 · '+((e&&e.message)?e.message:"未知错误")+' · 点「刷新」重试</div>';stockSetState("计算出错");}
 }
 function stockRender(q,code,bars){
 if(!bars||bars.length<65||!q||!(q.price>0)){
