@@ -663,6 +663,22 @@ footer{margin-top:8px;font-size:10px;line-height:1.6}
 }
 /* 改版5.1：宽屏下战绩/复盘卡不再被同排高卡拉伸出空白 */
 .trio,.split{align-items:start}
+
+/* 改版6（2026-11-28：手机网格区域与真实 DOM 对应修正 + 填空）：此前 strip/flow/factor/log 四个区域的选择器对不上真实结构、卡片被自动摆放错位；左栏改为等高填满、清掉网格项的内联上边距偏移、持仓行信息行可换行不截断、触发速览改由 JS 截断 */
+@media(max-width:560px){
+#panel-t>.mods-strip{grid-area:strip}
+#liveFlowCard{grid-area:flow}
+#panel-t>.split>section:nth-child(1){grid-area:factor}
+#panel-t>.split>section:nth-child(2){grid-area:log}
+#panel-t>section,#panel-t .trio>section,#panel-t>.split>section,#panel-scan>section,#panel-scan>.split>section{margin-top:0!important}
+.mods-strip{display:flex;flex-direction:column}
+.mods-strip .mod-row{flex:1 1 0}
+#stratCol{display:flex;flex-direction:column;gap:4px}
+#stratCol>section{flex:1 1 0}
+#actionBody{max-height:none;overflow:visible}
+.act-more{color:var(--ink3);font-size:9.5px}
+.hr-l3{white-space:normal;overflow:visible;text-overflow:clip}
+}
 </style>
 </head>
 <body>
@@ -1342,7 +1358,9 @@ var actOrder={sell:0,brk:1,buy:2,near:3};
 acts.sort(function(a,b){return actOrder[a.cls]-actOrder[b.cls];});
 if(acts.length){
 var ah="";
-for(var ai=0;ai<acts.length;ai++){ah+='<div class="act-item"><span class="act-tag '+acts[ai].cls+'">'+acts[ai].tag+'</span><span>'+acts[ai].txt+'</span></div>';}
+var actShow=Math.min(acts.length,8);
+for(var ai=0;ai<actShow;ai++){ah+='<div class="act-item"><span class="act-tag '+acts[ai].cls+'">'+acts[ai].tag+'</span><span>'+acts[ai].txt+'</span></div>';}
+if(acts.length>actShow){ah+='<div class="act-item act-more">还有 '+(acts.length-actShow)+' 只同样触发 · 见下方持仓与 EVENT LOG</div>';}
 $("actionBody").innerHTML=ah;
 $("actionState").textContent=acts.length+" 项 · "+timeHM+" 更新";
 }else{
