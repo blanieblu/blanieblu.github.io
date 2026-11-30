@@ -963,7 +963,7 @@ body{padding-top:env(safe-area-inset-top,0px)!important}
 <!-- MODULES STRIP -->
 <section class="card mods-strip">
 
-<div class="mod-row"><span class="glyph g-blue">预</span><div class="mr-main"><div class="mr-top"><b>做T规则</b><span class="badge">生效中</span></div><div class="mr-line">卖点 昨收+2.5% · 买点 昨低附近 · 破前低不接 · 覆盖13只</div></div></div>
+<div class="mod-row"><span class="glyph g-blue">预</span><div class="mr-main"><div class="mr-top"><b>做T规则</b><span class="badge">生效中</span></div><div class="mr-line">卖点 昨收+2.5% · 买点 昨低附近 · 破前低不接 · 覆盖14只</div></div></div>
 
 <div class="mod-row"><span class="glyph g-pink">盯</span><div class="mr-main"><div class="mr-top"><b>实时盯盘</b><span class="badge" id="modFeedBadge">连接中</span><span class="mr-count">已刷新 <b id="modFeedCount">0</b> 轮</span></div><div class="mr-line" id="modFeedNote">等待首轮数据…</div><div class="bar b-pink mr-bar"><i id="modFeedBar" style="width:0%"></i></div></div></div>
 
@@ -1361,25 +1361,28 @@ xhr.send(null);
 
 /* ============ HOLDINGS ============ */
 var HOLDINGS=[
-{code:"000066",name:"中国长城",shares:46000,cost:17},
-{code:"002050",name:"三花智控",shares:10000},
-{code:"300054",name:"鼎龙股份",shares:4500},
-{code:"300467",name:"迅游科技",shares:7000},
-{code:"301458",name:"钧崴电子",shares:6000},
-{code:"603629",name:"利通电子",shares:2500},
-{code:"603002",name:"宏昌电子",shares:11000},
-{code:"600536",name:"中国软件",shares:4300},
-{code:"600703",name:"三安光电",shares:11600},
-{code:"000967",name:"盈峰环境",shares:7300},
-{code:"300057",name:"万顺新材",shares:5100},
-{code:"600105",name:"永鼎股份",shares:null},
-{code:"605358",name:"立昂微",shares:null}
+{code:"000066",name:"中国长城",shares:46000,cost:17.008},
+{code:"002050",name:"三花智控",shares:10000,cost:44.133},
+{code:"300054",name:"鼎龙股份",shares:4500,cost:78.408},
+{code:"300467",name:"迅游科技",shares:7000,cost:32.398},
+{code:"301458",name:"钧崴电子",shares:6000,cost:50.175},
+{code:"603629",name:"利通电子",shares:2500,cost:108.195},
+{code:"603002",name:"宏昌电子",shares:11000,cost:23.425},
+{code:"600536",name:"中国软件",shares:4300,cost:30.595},
+{code:"600703",name:"三安光电",shares:11600,cost:12.034},
+{code:"000967",name:"盈峰环境",shares:7300,cost:10.811},
+{code:"300057",name:"万顺新材",shares:5100,cost:9.217},
+{code:"600105",name:"永鼎股份",shares:6100,cost:45.929},
+{code:"605358",name:"立昂微",shares:6000,cost:57.729},
+{code:"301301",name:"川宁生物",shares:2300,cost:8.803}
 ];
 function prefix(code){return (code.charAt(0)==="6"?"sh":"sz");}
 function secid(code){return (code.charAt(0)==="6"?"1.":"0.")+code;}
 var Q={}; /* code -> quote */
 var PL={}; /* code -> {low:Number|null, est:Boolean, tried:Boolean} */
 var quoteDate="", refreshRounds=0, failStreak=0, prevLowDate="";
+var manualRefresh=false, refreshBtnTimer=null;
+function refreshBtnDone(ok){var b=$("btnRefresh");if(!b){return;}if(refreshBtnTimer){clearTimeout(refreshBtnTimer);refreshBtnTimer=null;}b.textContent=ok?("已刷新 ✓ "+nowHMS()):"刷新失败 · 再点一次";refreshBtnTimer=setTimeout(function(){var b2=$("btnRefresh");if(b2){b2.textContent="立即刷新";}},ok?2500:3000);}
 var logLines=[];
 function addLog(html){
 logLines.unshift(html);
@@ -1404,6 +1407,7 @@ sc.src=url;
 document.body.appendChild(sc);
 }
 function onQuoteFail(){
+if(manualRefresh){manualRefresh=false;refreshBtnDone(false);}
 failStreak++;
 $("qDot").className="dot err";
 $("qStatus").textContent="行情获取失败 · 请检查网络 · "+nowHMS()+" 第 "+failStreak+" 次重试失败";
@@ -1433,6 +1437,7 @@ refreshRounds++;
 $("holdErr").innerHTML="";
 if(firstTs.length>=8){quoteDate=firstTs.substring(0,4)+"-"+firstTs.substring(4,6)+"-"+firstTs.substring(6,8);}
 renderQuotes(firstTs);
+if(manualRefresh){manualRefresh=false;refreshBtnDone(true);}
 if(quoteDate&&prevLowDate!==quoteDate){prevLowDate=quoteDate;loadPrevLows(quoteDate);}
 loadHoldingVerdicts();
 }
@@ -1616,7 +1621,7 @@ eh+='<div class="event" data-code="'+(ev.code||"")+'"><span class="et">'+ev.t+'<
 $("eventLog").innerHTML=eh;
 $("eventCount").textContent=events.length+" 条触发 · "+timeHM+" 更新";
 }else{
-$("eventLog").innerHTML='<div class="empty-state">当前无触发 · 13 只均在卖点 / 买点区间内 · 数据时间 '+timeStr+'</div>';
+$("eventLog").innerHTML='<div class="empty-state">当前无触发 · 14 只均在卖点 / 买点区间内 · 数据时间 '+timeStr+'</div>';
 $("eventCount").textContent="0 条触发 · "+timeHM+" 更新";
 }
 /* holdings table · 按紧急程度排序（手机优先改版）：已触发在前，安静票紧凑行 */
@@ -1637,12 +1642,12 @@ if(acts.length>actShow){ah+='<div class="act-item act-more">还有 '+(acts.lengt
 $("actionBody").innerHTML=ah;
 $("actionState").textContent=acts.length+" 项 · "+timeHM+" 更新";
 }else{
-$("actionBody").innerHTML='<div class="act-none">暂无需要动作的票 · 13 只都在区间内 · 按计划等触发</div>';
+$("actionBody").innerHTML='<div class="act-none">暂无需要动作的票 · 14 只都在区间内 · 按计划等触发</div>';
 $("actionState").textContent="无触发 · "+timeHM+" 更新";
 }
 /* factor: strongest holding */
 renderFactor(chips.length?chips[0].name:null);
-if(refreshRounds===1){addLog('<span class="lt">'+nowHMS()+'</span> <span class="lg">行情已连接</span> · 13 只 · 数据时间 '+timeStr);}
+if(refreshRounds===1){addLog('<span class="lt">'+nowHMS()+'</span> <span class="lg">行情已连接</span> · 14 只 · 数据时间 '+timeStr);}
 else{addLog('<span class="lt">'+nowHMS()+'</span> 刷新 · 卖点触发 <span class="lr">'+sellN+'</span> · 买点 '+buyN+' · 破位 '+breakN);}
 }
 function anyEst(){for(var k in PL){if(PL[k]&&PL[k].est){return true;}}return false;}
@@ -2399,7 +2404,7 @@ hh+='<div class="tp-row" data-code="'+r.code+'"><div class="tp-l1"><b>'+r.name+'
 if(cal.yTot){
 var top=null;for(var tp2=0;tp2<rows.length;tp2++){if(!top||rows[tp2].pct>top.pct){top=rows[tp2];}}
 hh+='<div class="tp-log">';
-if(top&&top.pct>0){hh+='<div class="event"><span class="et">今日</span><span class="hit green">今日之星</span><div class="em"><div class="t1">'+top.name+' · 涨幅第一</div><div class="t2">依据 · 13 只持仓中今日涨幅最高</div></div><span class="ep">+'+f2(top.pct)+'%</span></div>';}
+if(top&&top.pct>0){hh+='<div class="event"><span class="et">今日</span><span class="hit green">今日之星</span><div class="em"><div class="t1">'+top.name+' · 涨幅第一</div><div class="t2">依据 · 14 只持仓中今日涨幅最高</div></div><span class="ep">+'+f2(top.pct)+'%</span></div>';}
 hh+='<div class="event"><span class="et">15:10</span><span class="hit purple">复盘</span><div class="em"><div class="t1">昨日复盘 · 卖点命中 '+cal.ySell+'/'+cal.yTot+' · 买点命中 '+cal.yBuy+'/'+cal.yTot+'</div><div class="t2">依据 · 按昨日计划价位核对今日最高 / 最低点是否触达</div></div></div>';
 hh+='<div class="event"><span class="et">20日</span><span class="hit">回测</span><div class="em"><div class="t1">滚动回测 · 卖点触达 '+f2(cal.sellRate)+'% · 买点触达 '+f2(cal.buyRate)+'%</div><div class="t2">依据 · '+cal.tot+' 个股票日 · 带宽系数 '+cal.bandK+' · 买点 ×'+cal.buyMult+' · 每日按回测自动校准</div></div></div>';
 hh+='</div>';}
@@ -2516,7 +2521,7 @@ if(se3&&se3.scrollIntoView){se3.scrollIntoView({behavior:"smooth",block:"start"}
 })();
 
 /* ============ WIRING ============ */
-$("btnRefresh").addEventListener("click",function(){loadQuotes();});
+$("btnRefresh").addEventListener("click",function(){manualRefresh=true;var b=$("btnRefresh");if(b){b.textContent="刷新中…";}loadQuotes();});
 $("btnScan").addEventListener("click",function(){runScan();});
 $("btnStockSearch").addEventListener("click",function(){stockSearch();});
 $("stockInput").addEventListener("keydown",function(e){if(e.key==="Enter"){stockSearch();}});
